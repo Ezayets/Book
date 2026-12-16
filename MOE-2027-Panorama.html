@@ -1,0 +1,1235 @@
+<!doctype html><html lang="mn"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027 оны боловсролын салбарын хөрөнгө оруулалт</title><style>
+*{box-sizing:border-box}body{margin:0;color:#12365c;font:14px Arial,sans-serif}main{max-width:1340px;margin:auto;padding:0 12px}header,nav,.tools{display:flex;align-items:center;gap:6px}header{height:64px;justify-content:space-between}h1{font-size:clamp(18px,2.2vw,26px);padding-left:12px;border-left:5px solid #ffc526;margin:0}section{position:relative;background:radial-gradient(ellipse at center,#fff,#e4f2fc);border-radius:18px;overflow:hidden}canvas{display:block;width:100%;height:clamp(410px,calc(100dvh - 138px),900px);touch-action:none;cursor:grab}button{font:600 13px Arial;color:inherit;background:white;border:1px solid #d3e1ed;border-radius:22px;cursor:pointer;padding:10px 13px;white-space:nowrap}button:hover,.on{background:#123e71;color:white}.tools button{font-size:20px;width:36px;height:36px;padding:0;border-radius:11px}.tools button:last-child{width:auto;font-size:13px;padding:0 12px}nav{justify-content:center;flex-wrap:wrap;padding:12px 0}nav button:last-child{background:#ffcf42;color:#173552;border-color:#ffcf42}small{color:#54738c}aside{position:absolute;background:#0c3053f7;color:white;top:12px;left:12px;width:min(292px,95%);border-radius:15px;padding:16px;box-shadow:0 6px 20px #10325024;pointer-events:none}aside b{font-size:17px;display:block;padding-right:20px}aside small{display:block;color:#bcd4ea;margin-top:4px}aside p{border-top:1px solid #ffffff33;padding-top:8px;margin:8px 0 0;line-height:1.5}strong{color:#ffd150}em{float:right;font-style:normal;font-weight:bold}aside button{pointer-events:auto;position:absolute;right:6px;top:6px;background:none;border:none;font-size:20px;padding:4px 9px}aside:not(.pin) button{display:none}
+@media(max-width:1190px){nav{justify-content:flex-start;overflow:auto;flex-wrap:nowrap}header small{display:none}nav button{padding:9px 11px}}
+@media(max-width:600px){main{padding:0 5px}header{height:55px}.tools{gap:3px}.tools button{width:31px;height:31px}.tools button:last-child{padding:0 6px;font-size:11px}aside{font-size:12px;padding:12px;width:248px}aside p{line-height:1.3}canvas{height:max(350px,calc(100dvh - 120px))}}
+section{border-radius:5px;background:linear-gradient(157deg,#f8fbfd,#eaf1f5);border:1px solid #dce5ed}
+h1{font:600 clamp(17px,2.1vw,24px) Arial;color:#103658;border-left:4px solid #226da1}
+h1 span{color:#176799;margin-left:8px;font-weight:500}
+button,.tools button,aside,dialog,.filters button,.filters input,.filters select{border-radius:5px}
+nav button:last-child,#more{background:#155785;color:white;border:0}
+#more{background:#e7f2fc;color:#133f62;border-radius:4px}
+#more:hover{background:#fff}
+strong{color:#afdfff}
+nav button:last-child:hover,.tools button:hover,nav button.on{background:#0e324e;color:white}
+@media(max-width:680px){h1{font-size:14px;padding-left:6px}h1 span{margin-left:0}header{height:66px}.tools{flex-shrink:0}}
+#navigator,#full,#tour,#steps{position:absolute;z-index:2;box-shadow:0 2px 10px #14293826;background:white;border-radius:7px;overflow:hidden}
+#navigator{bottom:12px;left:12px;width:clamp(128px,15%,198px);border:3px solid white}
+#mini{aspect-ratio:40/33;position:relative;cursor:crosshair;touch-action:none;user-select:none;background:#eff2eb}
+#peg{pointer-events:none;position:absolute;width:15%;transform:translate(-50%,-94%);filter:drop-shadow(0 1px 1px #14293a44)}
+#peg:before{content:"";position:absolute;left:-38%;bottom:-17%;width:176%;aspect-ratio:1;background:conic-gradient(from -38deg,#258fff77 0 76deg,transparent 76deg);transform:rotate(var(--heading));border-radius:50%}
+#ghost{pointer-events:none;position:fixed;z-index:20;width:27px;transform:translate(-50%,-92%);filter:drop-shadow(0 2px 2px #19324966)}#peg svg{display:block;position:relative}
+#walk,#full,#tour button,#steps button{color:#163c60;border:0;background:white;border-radius:0}
+#walk{padding:9px 0;width:100%;font-size:clamp(11px,1vw,13px)}
+#full{top:12px;right:12px;padding:9px;display:flex}
+#tour,#steps{display:none;align-items:center}section.street #tour,section.street #steps{display:flex}
+#tour{top:12px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:600;white-space:nowrap}
+#tour button,#steps button{font-size:22px;padding:6px 14px}
+#steps{bottom:14px;left:50%;transform:translateX(-50%)}
+#walk:hover,#full:hover,#tour button:hover,#steps button:hover{background:#dbeefa}
+section aside.pin{z-index:5}
+main:fullscreen,main.wide{background:white;width:100%;max-width:none;height:100dvh}
+main.wide{position:fixed;inset:0;z-index:99}
+main:fullscreen canvas,main.wide canvas{height:calc(100dvh - 132px)}
+@media(max-width:720px){#navigator{width:117px;bottom:5px;left:5px}#walk{font-size:10px}#tour{left:7px;transform:none;font-size:12px}#steps{left:auto;right:8px;transform:none}#mini{height:91px}}
+
+
+:root{--ink:#102f4d;--blue:#095993;--line:#d8e2e9;--new:#006b60;--roll:#94520c}
+body,button,select,input{font-family:Arial,sans-serif}
+main{padding:0 14px}header{height:66px}h1{font-size:clamp(17px,2vw,23px);border-left:3px solid #1268a4}
+section{background:#f3f7fa;border:1px solid #dbe5ec;border-radius:5px}
+nav button{border-radius:4px;font-size:13px;padding:9px 12px}
+nav button:last-child{background:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #419be4;outline-offset:1px}
+aside[hidden]{display:none}
+aside.pin{box-sizing:border-box;pointer-events:auto;max-height:calc(100% - 24px);width:min(378px,calc(100% - 24px));padding:0;overflow:auto;border:1px solid #c7d7e3;border-radius:7px;background:white;color:var(--ink);box-shadow:0 8px 24px #12345226;font-variant-numeric:tabular-nums}
+aside>b{background:var(--ink);color:white;padding:17px 42px 16px 17px;font-size:18px;line-height:1.3}
+aside button:first-child{right:7px;top:8px;color:#fff;font-weight:400}
+aside button:first-child:hover,#back:hover{background:#ffffff22}
+aside .unit{font-size:12px;color:#51687c;text-align:right;display:block;padding:12px 16px 6px}
+.stat{display:grid;grid-template-columns:27% 13% 27% 33%;margin:0 15px;align-items:center;line-height:1.35;border-bottom:1px solid var(--line);padding:11px 0;font-size:14px}
+.stat>span:not(:first-child){text-align:right}
+.stat>span:last-child{color:var(--blue);font-weight:700}
+.stat.head{color:#526678;font-size:12px;align-items:end;padding:5px 0 8px}
+.stat.head span:last-child{font-weight:500}
+.stat.sum{margin:0;padding:12px 15px;font-weight:bold;background:#edf4fa;border:0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--roll);white-space:nowrap}
+.tag:before{content:"";width:7px;height:7px;background:#d18a32;border-radius:1px}
+.tag.new{color:var(--new)}.tag.new:before{background:#138b7d}
+section aside.pin #more{position:static;display:flex;justify-content:space-between;align-items:center;width:calc(100% - 30px);margin:14px 15px;padding:11px 14px;color:#fff;background:#10588d;border:0;border-radius:4px;font-size:14px}
+section aside.pin #more:hover{background:#0a4069}
+#more span{font-size:19px;line-height:16px}
+dialog{border:0;border-radius:7px;background:#fff;color:var(--ink);width:min(1220px,96vw);max-width:none;max-height:none;height:94dvh;padding:0;box-shadow:0 14px 50px #0c284338;font-variant-numeric:tabular-nums}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#132e48a6}
+body:has(dialog[open]){overflow:hidden}
+.top{background:var(--ink);display:flex;justify-content:space-between;align-items:center;color:white;padding:17px 24px;gap:14px}
+.top small{font-size:13px;color:#c6dcec}
+.top h2{margin:5px 0 0;font-size:23px;line-height:1.15}
+#back{background:transparent;color:#fff;border:1px solid #7791a7;border-radius:4px;padding:9px 15px;font-weight:500}
+#back:hover{background:#284d6e}
+.summary{display:grid;grid-template-columns:1fr 1.45fr 1.55fr;align-items:center;padding:16px 24px;background:#f1f6fa;border-bottom:1px solid var(--line)}
+.summary>div{color:#425d73;font-size:13px;padding-left:24px;border-left:1px solid #cddae5}
+.summary>div:first-child{border:0;padding:0}
+.summary b{display:block;margin-top:5px;font-size:23px;color:var(--ink);line-height:1.1}
+.summary b small{font-weight:400;font-size:13px;color:inherit}
+.summary>div:last-child b{color:var(--blue)}
+.filters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(145px,18%) minmax(170px,24%) auto;gap:10px;padding:16px 24px;align-items:center}
+.filters input,.filters select,.filters button{width:100%;min-width:0;height:39px;font-size:14px;color:var(--ink);border:1px solid #c6d4df;background:#fff;border-radius:4px;padding:0 11px}
+.filters button{color:var(--blue);border-color:transparent}.filters button:hover{background:#eaf3fb}
+.filters input::placeholder{color:#617588}
+.list{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+table{width:100%;border-spacing:0;line-height:1.45;font-size:14px}
+td,th{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;z-index:1;vertical-align:middle;background:#e1eaf1;color:#274661;font-size:13px}
+th small{display:block;font-weight:400;color:inherit;font-size:12px}
+td{vertical-align:top;color:#243f55}
+td:first-child,th:first-child{padding-left:24px;color:#5d7488}
+td:nth-child(2){width:39%;min-width:230px;color:#142f47}
+td small{display:block;margin-top:5px;color:#5b7083;font-size:12px}
+td:nth-child(n+5){white-space:nowrap}
+td:nth-child(5),th:nth-child(5){text-align:center}
+td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:right}
+td:last-child,th:last-child{padding-right:24px}
+td:last-child{background:#1472a807;color:var(--blue);font-weight:bold}
+th:last-child{background:#d0e4f2;color:#0d4d78}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody tr:hover{background:#eaf4fb}
+td .tag{font-size:13px}
+#empty{padding:32px;text-align:center;color:#526678}
+@media(max-width:940px){
+.filters{padding:12px;gap:7px;grid-template-columns:minmax(160px,1fr) 126px 165px auto}
+th,td{padding:11px 7px;font-size:13px}
+td:first-child,th:first-child{padding-left:12px}td:last-child,th:last-child{padding-right:12px}
+}
+@media(max-width:760px){
+main{padding:0 5px}
+dialog{width:100vw;height:100dvh;border-radius:0}
+.top{padding:12px 14px}.top h2{font-size:18px}.top small{font-size:11px}#back{padding:7px 9px}
+.summary{padding:12px;grid-template-columns:.7fr 1.1fr 1.2fr;align-items:stretch}
+.summary>div{padding-left:9px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px}
+.summary b{font-size:16px}.summary b small{display:block;font-size:10px;margin-top:3px}
+.filters{grid-template-columns:1fr 1.28fr auto;gap:6px;padding:10px 12px}
+.filters input{grid-column:1/-1}.filters select,.filters button{font-size:12px;padding:0 4px}
+table,tbody,tr,td{display:block}thead,td:first-child{display:none}
+tbody tr{border-bottom:1px solid var(--line);padding:12px 15px}
+td:nth-child(2){width:100%;min-width:0;font-weight:600;font-size:14px;padding-bottom:6px}
+td small{font-weight:400}td,td:last-child{border:none;padding:3px 0;background:none}
+td:nth-child(n+3){display:flex;justify-content:space-between;gap:8px;text-align:right;white-space:normal}
+td[data-title]:before{content:attr(data-title);color:#566d80;text-align:left;font-size:12px;font-weight:400}
+}
+@media(max-width:420px){.stat{font-size:12px;margin:0 10px}.stat.head{font-size:11px}.stat.sum{margin:0;padding:10px}.tag{gap:4px}.tag:before{width:5px;height:5px}}
+@media(max-height:530px){.top,.filters,.summary{padding:6px 12px}.top h2,.summary b{font-size:16px}.filters input,.filters select,.filters button{height:30px}.stat{padding-top:6px;padding-bottom:6px}}
+
+.embedded main{padding:0;max-width:none}
+.embedded header{height:58px}
+.embedded canvas{height:calc(100dvh - 124px);min-height:300px}
+.embedded nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:8px 0;scrollbar-width:thin}
+.embedded nav button{flex:none;padding:8px 10px}
+@media(max-width:540px){
+.embedded header{height:76px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.embedded h1{font-size:14px}
+.embedded canvas{height:calc(100dvh - 142px)}
+.embedded section:not(.street) canvas{touch-action:pan-y}
+.embedded section:not(.street) #navigator{width:104px}
+.embedded section:not(.street) #mini{height:72px}
+}
+
+
+@media(max-width:760px){
+main,.embedded main{padding:0 3px}
+main header,.embedded main header{height:88px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+main h1,.embedded main h1{font-size:clamp(12px,3.65vw,16px);padding-left:5px;letter-spacing:-.2px}
+main .tools button{height:42px;width:44px}
+main .tools button:last-child{width:72px}
+main nav,.embedded main nav{display:none}
+
+
+
+
+main section canvas,.embedded main section canvas,main:fullscreen section canvas,main.wide section canvas{height:calc(100dvh - 152px);min-height:365px}
+main section:not(.street) canvas{touch-action:pan-y}
+main section.street canvas{touch-action:none}
+main section aside.pin{inset:auto 6px 6px 6px!important;width:auto;max-height:calc(100% - 12px)}
+aside.pin button:first-child{width:42px;height:42px;top:2px}
+section aside.pin #more,#walk,#steps button,#tour button,#back{min-height:42px}
+.filters input,.filters select{font-size:16px;height:43px}
+.filters{grid-template-columns:1fr 1fr auto}
+#steps{right:9px;left:auto;transform:none}
+#tour{left:6px;transform:none}
+#full{width:42px;height:42px}
+#navigator,.embedded main section:not(.street) #navigator{width:112px;bottom:5px;left:5px}
+main section:not(.street) #navigator,.embedded main section:not(.street) #navigator{top:5px;bottom:auto}
+main section:not(.street) #mini,.embedded main section:not(.street) #mini{display:none}
+#mini,.embedded main section:not(.street) #mini{height:70px}
+#walk{font-size:10px}
+}
+@media(max-height:500px) and (max-width:960px){
+main header,.embedded main header{height:48px;flex-direction:row}
+main header h1{display:none}
+main section canvas,.embedded main section canvas,main:fullscreen section canvas,main.wide section canvas{min-height:230px;height:calc(100dvh - 112px)}
+dialog[open]{overflow:auto}.list{min-height:200px}
+}
+section{--dock:188px;padding-bottom:var(--dock)}
+#overall{position:absolute;bottom:12px;left:12px;z-index:3;width:min(386px,calc(100% - 24px));background:white;border:1px solid #c6d6e2;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px #102e4a12;line-height:1.2;color:#193958;font-size:14px;font-variant-numeric:tabular-nums}
+.totalTitle{background:#123555;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:34px;font-weight:700}
+.totalTitle span+span{font-size:11px;color:#e1edf6;font-weight:400}
+.totalRow{display:grid;grid-template-columns:26% 13% 28% 33%;padding:0 14px;align-items:center;text-align:right;border-top:1px solid #e1e9ef;height:30px}
+.totalRow span:first-child{text-align:left}
+.totalHead{height:37px;font-size:12px;color:#4c667b}
+.totalRow span:last-child{color:#07568c;font-weight:600}
+.fresh span:first-child{color:#006b60}.ongoing span:first-child{color:#94520c}
+.grand{background:#e6f1fa;font-weight:700}
+main section #navigator,.embedded main section:not(.street) #navigator{left:auto;right:12px;bottom:12px;top:auto;width:148px}
+main section #steps{bottom:calc(var(--dock) + 5px)}
+main section aside.pin{max-height:calc(100% - var(--dock) - 18px)}
+main section canvas,.embedded main section canvas,main:fullscreen section canvas,main.wide section canvas{height:calc(100dvh - 70px - var(--dock));max-height:870px;min-height:310px}
+@media(max-width:760px){
+section{--dock:167px}
+#overall{left:6px;bottom:6px;width:min(372px,calc(100% - 12px));font-size:13px}
+.totalRow,.totalTitle{padding:0 10px}.totalRow{height:29px}.totalTitle{height:31px}.totalHead{height:34px;font-size:11px}
+main section aside.pin{top:6px!important;bottom:auto!important;max-height:calc(100% - var(--dock) - 12px)}
+main section canvas,.embedded main section canvas,main:fullscreen section canvas,main.wide section canvas{height:calc(100dvh - 92px - var(--dock));min-height:300px}
+main section #navigator,.embedded main section:not(.street) #navigator{width:108px;right:6px;bottom:calc(var(--dock) + 4px);left:auto;top:auto}
+main section.street #steps{left:6px;right:auto;transform:none}
+main section.street #mini{height:64px}
+}
+@media(max-width:350px){#overall{font-size:12px}.totalTitle,.totalRow{padding:0 7px}}
+@media(max-height:510px){main section canvas,.embedded main section canvas,main:fullscreen section canvas,main.wide section canvas{height:300px}main:fullscreen,main.wide{overflow:auto}}
+#goIn,#pause{position:absolute;z-index:3;box-shadow:0 2px 8px #11324822;border:1px solid #bfd1dd}
+#pause{top:12px;right:61px;width:39px;height:39px;padding:0;background:white;color:#123858;font:bold 16px Arial}
+#goIn{left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 58px);background:#0c4169;color:#fff;padding:11px 18px}
+section.inside #mini{display:none}
+section.inside #navigator{border:1px solid #d4e2eb}
+section.inside #walk{height:42px}
+section aside.pin #more{margin-top:7px;margin-bottom:10px}
+@media(max-width:760px){#goIn{left:6px;bottom:calc(var(--dock) + 54px);transform:none;padding:10px 13px}
+#tour{max-width:calc(100% - 115px);white-space:normal}
+#loc{text-align:center}
+section aside.pin .stat{padding-top:6px;padding-bottom:6px}
+section aside.pin>b{padding-top:11px;padding-bottom:10px}
+section aside.pin .unit{padding-top:5px;padding-bottom:0}
+}
+dialog:not([open]),#goIn[hidden]{display:none}
+dialog[open]{position:fixed;inset:0;z-index:100}
+@supports not (height:100dvh){dialog[open]{height:96vh}}
+#tour{min-width:0}#loc{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){main section.street #navigator{bottom:calc(var(--dock) + 4px);right:6px;left:auto}}
+#steps button,#tour button,#walk,#goIn{min-width:44px;min-height:44px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#steps button{touch-action:none;-webkit-touch-callout:none}
+#steps button:active{background:#cde5f6}
+#goIn{bottom:calc(var(--dock) + 60px)}
+@supports not (height:100dvh){main section canvas,.embedded main section canvas{height:calc(100vh - 94px - var(--dock))}}
+@media(max-height:510px) and (orientation:landscape){
+main section.street canvas,.embedded main section.street canvas,main.wide section.street canvas,main:fullscreen section.street canvas{height:calc(100vh - 10px);height:calc(100dvh - 10px);min-height:265px}
+main section.street #navigator{right:6px;bottom:calc(var(--dock) + 4px);width:105px}
+main section.street #mini{height:58px}
+main section.street #steps{left:6px;right:auto;transform:none}
+#goIn{left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 6px)}
+}
+main section{background:white;border-radius:4px;box-shadow:inset 0 0 0 1px #e5e8dd}
+.totalTitle{background:#a3281e}.grand{background:#f8f0e7}.grand span:last-child{color:#942519}
+#overall{border-color:#e0dcd2;box-shadow:0 3px 16px #3a3d2420}
+@media(min-width:950px) and (min-height:650px){
+main section:not(.street){padding-bottom:0}
+main section:not(.street) canvas,.embedded main section:not(.street) canvas{height:calc(100dvh - 72px);max-height:900px;min-height:580px}
+main section:not(.street) #navigator{width:124px}
+}
+:root{
+ --ink:#302e27;--blue:#932c21;--line:#e5e2d8;--new:#37622f;--roll:#8a521c;
+ --wine:linear-gradient(110deg,#82291f 0%,#a52e21 55%,#bd452c 100%);
+ --paper:linear-gradient(115deg,#fffaf1 0%,#f6f5ec 57%,#edf2e4 100%);
+ --faint:#636659;--edge:#d9d7c9;--shadow:0 5px 20px #392a181c;
+}
+body,main h1{color:var(--ink)}
+main h1{border-color:var(--blue)}
+h1 span,.totalRow span:last-child,.grand span:last-child{color:var(--blue)}
+main{max-width:1680px}
+main section{border-color:var(--line);background:#fff}
+main section #mini{aspect-ratio:60/38;background:#c7db94}
+main .tools button,#pause,#full,#walk,#steps button,#tour,#tour button{color:#493e32;border-color:var(--edge)}
+main .tools button:hover,#walk:hover,#pause:hover,#full:hover,#tour button:hover,#steps button:hover,#steps button:active{background:#f4eee3;color:var(--blue)}
+main #navigator,#steps,#tour,#full,#pause{box-shadow:var(--shadow);border:1px solid var(--edge)}
+#walk{font-size:12px}
+#overall,main aside.pin,dialog#details{border:1px solid var(--edge);color:var(--ink);border-radius:8px;background:#fffefa;box-shadow:var(--shadow)}
+.totalTitle,main section aside.pin>b,#details .top,section aside.pin #more,#goIn{background:var(--wine);color:#fff}
+.totalTitle span+span,.top small{color:#fff4ea}
+.totalTitle{font-size:15px}
+.totalRow{border-color:var(--line)}
+.totalHead,.stat.head,.stat.head span:last-child,aside .unit,.totalHead span:last-child,.summary>div,td small,td:first-child,th:first-child,td[data-title]:before,#empty{color:var(--faint)}
+.totalHead,.totalHead span:last-child{font-weight:500}
+.grand,.stat.sum,.summary{background:var(--paper)}
+.fresh span:first-child{color:var(--new)}.ongoing span:first-child{color:var(--roll)}
+.tag:before{background:#bd7830;border-radius:50%}.tag.new:before{background:#5c8a45}
+aside.pin>b{letter-spacing:.1px}section aside.pin #more:hover,#goIn:hover{filter:brightness(.91)}
+dialog::backdrop{background:#2d251e67}
+#details .top{border-bottom:1px solid #832a20}
+#back{background:#ffffff0e;border-color:#ffffff7a}
+#back:hover{background:#ffffff24}
+.summary>div{border-color:#d9dacb}
+.filters input,.filters select,.filters button{border-color:var(--edge);background:white}
+.filters input::placeholder{color:#726f64}
+.filters button:hover,tbody tr:hover{background:#f6efdf}
+button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#b3462d}
+th{background:#edeee5;color:#414937}
+th:last-child{background:#f5e8df;color:var(--blue)}
+td,td:nth-child(2){color:var(--ink)}
+td:last-child{background:#ad422305;color:var(--blue)}
+tbody tr:nth-child(even){background:#fafaf6}
+tbody tr:nth-child(even):hover{background:#f6efdf}
+@media(max-width:760px){td:last-child{background:none}#walk{font-size:10px}.totalTitle{font-size:14px}dialog#details{border:none;border-radius:0}}
+@media(min-width:950px) and (min-height:650px){main section:not(.street) #navigator{width:152px}}
+</style>
+<main><header><h1>Боловсролын салбарын хөрөнгө оруулалт <span>2027</span></h1><div class="tools"><button title="Зүүн тийш эргүүлэх">↶</button><button title="Баруун тийш эргүүлэх">↷</button><button title="Холдуулах">-</button><button title="Ойртуулах">+</button><button>Эхлэл</button></div></header><section><canvas aria-label="Боловсролын хотхон" tabindex="0"></canvas><div id="navigator">
+<div id="mini" title="Шар хүнийг барилга дээр чирж тавих эсвэл зураг дээр байршил сонгох" aria-label="Хотхоны зураг"><svg id="plan" viewBox="-30 -20 60 38" width="100%" height="100%" preserveAspectRatio="none"></svg><div id="peg"><svg viewBox="0 0 26 48"><g fill="#ffbd29" stroke="#865010" stroke-width="1.2"><circle cx="13" cy="7" r="6"/><path d="M9 14Q13 12 17 14L24 24Q25 28 21 28L18 24L19 43Q16 47 14 43L13 31L11 43Q9 47 6 43L8 24L5 28Q1 30 1 25Z"/></g></svg></div></div>
+<button id="walk">Гудамжны харагдац</button></div>
+<div id="ghost" hidden></div><button id="full" aria-label="Дэлгэц дүүргэх" title="Дэлгэц дүүргэх"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="M2 7V2H7 M13 2H18V7 M2 13V18H7 M13 18H18V13"/></svg></button>
+<button id="goIn" hidden>Гадаа гарах</button><button id="pause" type="button"></button><div id="tour"><button id="prev" title="Өмнөх барилга">‹</button><span id="loc"></span><button id="next" title="Дараагийн барилга">›</button></div>
+<div id="steps"><button id="forward" title="Урагш">↑</button><button id="backstep" title="Хойш">↓</button></div>
+<div id="overall" role="table" aria-label="Нийт дүн, тэрбум төгрөгөөр"></div><aside hidden aria-live="polite"><button aria-label="Хаах">×</button><b></b><div></div><button id="more" aria-haspopup="dialog">Дэлгэрэнгүй жагсаалт <span aria-hidden="true">→</span></button></aside></section></main>
+<dialog id="details" aria-labelledby="heading">
+<div class="top"><div><small>2027 оны хөрөнгө оруулалтын төсөл, арга хэмжээ</small><h2 id="heading"></h2></div><button id="back">← Буцах</button></div>
+<div class="summary" aria-live="polite"></div>
+<div class="filters"><input id="search" type="search" aria-label="Төсөл хайх" placeholder="Нэр, код, сум, дүүргээр хайх"><select id="phase" aria-label="Шинэ эсвэл шилжих"><option value="">Бүх төлөв</option><option>Шинэ</option><option>Шилжих</option></select><select id="place" aria-label="Байршил"></select><button id="clear">Цэвэрлэх</button></div>
+<div class="list" tabindex="0"><table><thead><tr><th>№</th><th>Төсөл, арга хэмжээ</th><th>Байршил</th><th>Төлөв</th><th>Хугацаа</th><th>Төсөвт өртөг<small>тэрбум ₮</small></th><th>2027 оны санхүүжилт<small>тэрбум ₮</small></th></tr></thead><tbody></tbody></table><div id="empty" hidden>Тохирох төсөл олдсонгүй.</div></div></dialog>
+
+<noscript>3D зураг болон төслийн жагсаалтыг үзэхийн тулд JavaScript-ийг идэвхжүүлнэ үү.</noscript><script>
+const projects=[["Улаанбаатар", "УТ2001500377", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Сонгинохайрхан дүүрэг, 7 дугаар хороо/", 2020, 2027, 6659200000, 913800000], ["Сэлэнгэ", "УТ2001500389", "Шилжих", "Сургууль", "Сургуулийн өргөтгөлийн барилга, 320 суудал /Сэлэнгэ, Сүхбаатар сум, 4 дүгээр сургууль/", 2026, 2029, 11850700000, 3199300000], ["Улаанбаатар", "УТ2001500407", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга /Улаанбаатар, Сүхбаатар дүүрэг, 149 дүгээр цэцэрлэг, 1 дүгээр корпус/", 2020, 2027, 2381300000, 188800000], ["Улаанбаатар", "УТ2001500433", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Улаанбаатар, Сонгинохайрхан дүүрэг, 27 дугаар хороо/", 2020, 2027, 2852700000, 285500000], ["Улаанбаатар", "УТ2001500444", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Улаанбаатар, Хан-Уул дүүрэг/", 2020, 2027, 3822300000, 389800000], ["Баянхонгор", "УТ2001500476", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 150 ор /Баянхонгор, Богд сум/", 2020, 2027, 6105300000, 1125500000], ["Хөвсгөл", "УТ2001500495", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Хөвсгөл, Чандмань-Өндөр сум/", 2018, 2027, 6776900000, 432300000], ["Баянхонгор", "УТ2001500499", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 75 ор /Баянхонгор, Баянбулаг сум/", 2020, 2027, 2167200000, 217100000], ["Хөвсгөл", "УТ2001500504", "Шилжих", "Сургууль", "Спорт, урлагийн цогцолбор сургууль, 320 суудал /Хөвсгөл, Мөрөн сум/", 2020, 2027, 7801900000, 4209500000], ["Баянхонгор", "УТ2001500524", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Баянхонгор, Баянцагаан сум/", 2019, 2027, 9534600000, 953500000], ["Говьсүмбэр", "УТ2001500526", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Говьсүмбэр, Шивээговь сум, 3 дугаар сургууль/", 2020, 2027, 6676900000, 398700000], ["Хөвсгөл", "УТ2001500532", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Хөвсгөл, Цэцэрлэг сум/", 2019, 2027, 7813400000, 2016500000], ["Баян-Өлгий", "УТ2001500537", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Баян-Өлгий, Өлгий сум, Кутты мекен хотхон/", 2019, 2027, 10597700000, 1413100000], ["Улаанбаатар", "УТ2001500552", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Баянзүрх дүүрэг, 20 дугаар хороо/", 2020, 2027, 4555400000, 618700000], ["Говь-Алтай", "УТ2001500591", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Говь-Алтай, Тонхил сум/", 2021, 2027, 7879700000, 562900000], ["Улаанбаатар", "УТ2001500594", "Шилжих", "Боловсрол", "Боловсролын үнэлгээ, мэдээллийн нэгдсэн төвийн барилга /Улаанбаатар/", 2021, 2027, 31297200000, 18288400000], ["Хэнтий", "УТ2001500596", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 40 ор, гал тогооны хамт /Хэнтий, Баянхутаг сум/", 2021, 2027, 1412500000, 101800000], ["Хөвсгөл", "УТ2001500617", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 200 ор /Хөвсгөл, Мөрөн сум, 14 дүгээр баг/", 2021, 2027, 5080900000, 390200000], ["Улаанбаатар", "УТ2001500628", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 280 ор /Улаанбаатар, Баянзүрх дүүрэг, 23 дугаар хороо, 211 дүгээр цэцэрлэг/", 2021, 2027, 7031100000, 501700000], ["Хөвсгөл", "УТ2001500630", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Хөвсгөл, Бүрэнтогтох сум/", 2021, 2027, 4393700000, 1000000000], ["Говь-Алтай", "УТ2001500632", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Говь-Алтай, Цээл сум/", 2021, 2027, 5172600000, 489500000], ["Орхон", "УТ2001550575", "Шилжих", "Сургууль", "Сургуулийн барилга, 250 суудал /Орхон, Баян-Өндөр сум, Рашаант баг/", 2018, 2027, 6075100000, 1357300000], ["Говь-Алтай", "УТ2001551938", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Говь-Алтай, Халиун сум/", 2018, 2027, 2469100000, 468700000], ["Хөвсгөл", "УТ201400470", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Хөвсгөл, Арбулаг сум/", 2018, 2027, 4945500000, 422800000], ["Завхан", "УТ201400500", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 75 ор /Завхан, Асгат сум/", 2020, 2027, 2099100000, 62800000], ["Төв", "УТ201400505", "Шилжих", "Сургууль", "Спортын төрөлжсөн сургуулийн барилга, 640 суудал /Төв, Зуунмод сум/", 2019, 2027, 5284200000, 622700000], ["Улаанбаатар", "УТ201400529", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Улаанбаатар, Сонгинохайрхан дүүрэг, 31 дүгээр хороо/", 2018, 2027, 4271600000, 368300000], ["Өмнөговь", "УТ201400551", "Шилжих", "Сургууль", "Сургуулийн барилга, 960 суудал /Өмнөговь, Цогтцэций сум/", 2019, 2027, 9581300000, 4453000000], ["Баян-Өлгий", "УТ2101500073", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Баян-Өлгий, Цэнгэл сум/", 2022, 2027, 12367000000, 3281100000], ["Говь-Алтай", "УТ2101500243", "Шилжих", "Спорт", "Сургуулийн спорт заалны барилга /Говь-Алтай, Дарви сум/", 2022, 2027, 2103200000, 764600000], ["Дорнод", "УТ2101500350", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 150 ор /Дорнод, Цагаан-Овоо сум/", 2019, 2027, 1963600000, 216700000], ["Дорнод", "УТ2101500351", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 160 ор /Дорнод, Баян-Уул сум/", 2022, 2027, 5215900000, 1091900000], ["Завхан", "УТ2101500397", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Завхан, Улиастай сум, 5 дугаар баг/", 2022, 2027, 13912800000, 3051300000], ["Завхан", "УТ2101500409", "Шилжих", "Спорт", "Сургуулийн спорт заалны барилга /Завхан, Отгон сум/", 2022, 2027, 2207300000, 871000000], ["Орхон", "УТ2101500445", "Шилжих", "Сургууль", "Сургуулийн барилга буулгаж, шинээр барих, спорт заал, 960 суудал /Орхон, Баян-Өндөр сум, 3 дугаар сургууль/", 2022, 2027, 15992400000, 3198900000], ["Өвөрхангай", "УТ2101500490", "Шилжих", "Сургууль", "Сургуулийн барилгын урлаг заал, номын сан бүхий өргөтгөлийн барилга /Өвөрхангай, Уянга сум/", 2022, 2027, 2126600000, 310300000], ["Өмнөговь", "УТ2101500533", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Өмнөговь, Цогт-Овоо сум/", 2019, 2027, 4660100000, 117800000], ["Булган", "УТ2101500574", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 150 ор /Булган, Дашинчилэн сум/", 2022, 2027, 3697000000, 306100000], ["Улаанбаатар", "УТ2101500576", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Улаанбаатар, Хан-Уул дүүрэг, 8 дугаар хороо/", 2022, 2027, 11077900000, 1444600000], ["Сэлэнгэ", "УТ2101500594", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал /Сэлэнгэ, Цагааннуур сум, 3 дугаар баг/", 2022, 2027, 4902600000, 1232800000], ["Улаанбаатар", "УТ2101500607", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Сонгинохайрхан дүүрэг, 21 дүгээр хороо/", 2022, 2027, 5119800000, 533100000], ["Дундговь", "УТ2101500630", "Шилжих", "Дотуур байр", "Сургуулийн дотуур байрны барилга, 80 ор /Дундговь, Говь-Угтаал сум/", 2022, 2027, 2410100000, 241100000], ["Увс", "УТ2101500690", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Увс, Завхан сум/", 2022, 2027, 7324800000, 732500000], ["Улаанбаатар", "УТ2101500798", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Улаанбаатар, Налайх дүүрэг, 5 дугаар хороо/", 2022, 2027, 12708700000, 1801800000], ["Улаанбаатар", "УТ2101500838", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал /Улаанбаатар, Сүхбаатар дүүрэг, 71 дүгээр сургууль/", 2018, 2027, 4050600000, 516300000], ["Улаанбаатар", "УТ2101500839", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Багануур дүүрэг, 3 дугаар хороо/", 2022, 2027, 6730800000, 803900000], ["Улаанбаатар", "УТ2101500861", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Улаанбаатар, Сонгинохайрхан дүүрэг, 43 дугаар хороо/", 2022, 2027, 3817000000, 458100000], ["Улаанбаатар", "УТ2101500872", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Сонгинохайрхан дүүрэг, 33 дугаар хороо, Тахилтын эцэс/", 2022, 2027, 6122500000, 734700000], ["Улаанбаатар", "УТ2101500873", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Хан-Уул дүүрэг, 8 дугаар хороо/", 2022, 2027, 5798300000, 2650100000], ["Улаанбаатар", "УТ2101500875", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Налайх дүүрэг, 4 дүгээр хороо/", 2022, 2027, 5039700000, 2719600000], ["Улаанбаатар", "УТ2101500884", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Улаанбаатар, Сонгинохайрхан дүүрэг, 40 дүгээр хороо/", 2022, 2027, 5695300000, 5325300000], ["Улаанбаатар", "УТ2101500885", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Улаанбаатар, Сонгинохайрхан дүүрэг, 42 дугаар хороо/", 2022, 2027, 5654900000, 688900000], ["Улаанбаатар", "УТ2101500919", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Улаанбаатар, Баянзүрх дүүрэг, 2 дугаар хороо/", 2022, 2027, 7055000000, 437800000], ["Улаанбаатар", "УТ2101501033", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Улаанбаатар, Сонгинохайрхан дүүрэг, 32 дугаар хороо/", 2018, 2027, 5004700000, 874500000], ["Улаанбаатар", "УТ2101501044", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн А байрны барилгыг буулгаж, шинээр барих /Улаанбаатар, Хан-Уул дүүрэг, 9 дүгээр хороо, 134 дүгээр цэцэрлэг/", 2019, 2027, 2406100000, 215000000], ["Ховд", "УТ2101501203", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилга /Ховд, Жаргалант сум, 12 дугаар баг, Малчны хороолол/", 2022, 2027, 5046500000, 576200000], ["Ховд", "УТ2101501212", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 150 ор /Ховд, Манхан сум, Төгрөг гол баг/", 2022, 2027, 3185000000, 326700000], ["Хөвсгөл", "УТ2101501256", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал, спорт заал /Хөвсгөл, Галт сум, 5 дугаар баг/", 2022, 2027, 15865800000, 2708900000], ["Хөвсгөл", "УТ2101501258", "Шилжих", "Сургууль", "Сургуулийн барилга, 960 суудал, спорт заал /Хөвсгөл, Мөрөн сум, 8 дугаар баг, Дэлгэрмөрөн цогцолбор сургууль/", 2022, 2028, 17293900000, 3439200000], ["Хөвсгөл", "УТ2101501261", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал, спорт заал /Хөвсгөл, Мөрөн сум, Титэм сургууль/", 2022, 2027, 11309400000, 1993500000], ["Хөвсгөл", "УТ2101501285", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Хөвсгөл, Төмөрбулаг сум/", 2019, 2027, 2128400000, 1282400000], ["Хөвсгөл", "УТ2101501307", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Хөвсгөл, Шинэ-Идэр сум/", 2022, 2027, 2880100000, 299000000], ["Архангай", "УТ211300667", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилгын өргөтгөл /Архангай, Ихтамир сум/", 2022, 2027, 2012100000, 512200000], ["Улаанбаатар", "УТ211300881", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 200 ор /Улаанбаатар, Сонгинохайрхан дүүрэг, 22 дугаар хороо/", 2019, 2027, 2794300000, 379300000], ["Улаанбаатар", "УТ211300982", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга буулгаж, шинээр барих, 240 ор /Улаанбаатар, Баянгол дүүрэг, 34 дүгээр цэцэрлэг/", 2018, 2027, 2998400000, 109700000], ["Улаанбаатар", "УТ211301026", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Улаанбаатар, Багануур дүүрэг, 2 дугаар хороо/", 2019, 2027, 1591900000, 79700000], ["Улаанбаатар", "УТ211301046", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Улаанбаатар, Сонгинохайрхан дүүрэг, 10 дугаар хороо/", 2019, 2027, 1750000000, 115000000], ["Улаанбаатар", "УТ2301514888", "Шилжих", "Сургууль", "Бага сургууль, цэцэрлэгийн барилга /Улаанбаатар, Налайх дүүрэг, 6 дугаар хороо/", 2021, 2027, 4887100000, 604300000], ["Орхон", "УТ2301514892", "Шилжих", "Сургууль", "Сургуулийн барилга, 250 суудал /Орхон, Баян-Өндөр сум, Говил баг/", 2020, 2027, 5558600000, 1156200000], ["Улаанбаатар", "УТ2301514895", "Шилжих", "Сургууль", "Монгол Улсын Их Сургуулийн Хууль зүйн сургуулийн хичээлийн 3 дугаар байрыг буулгаж, барих ажлын үлдэгдэл санхүүжилт /Улаанбаатар, Сүхбаатар дүүрэг/", 2022, 2028, 49289300000, 23156600000], ["Говьсүмбэр", "УТ2401500243", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал /Говьсүмбэр, Сүмбэр сум, 5 дугаар сургууль/", 2024, 2027, 12867100000, 1595800000], ["Дархан-Уул", "УТ2401500399", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Дархан-Уул, Дархан сум, Малчин баг/", 2024, 2027, 4941800000, 2451300000], ["Булган", "УТ2401500595", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 150 ор /Булган, Хангал сум, Хялганат тосгон/", 2024, 2027, 3169800000, 1498100000], ["Увс", "УТ2401501049", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Увс, Бөхмөрөн сум/", 2024, 2027, 9380000000, 6955500000], ["Баянхонгор", "УТ2401501061", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 240 суудал /Баянхонгор, Баянхонгор сум, Эрдэм сургууль/", 2024, 2027, 8091100000, 1158800000], ["Булган", "УТ2401501090", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Булган, Баян-Агт сум/", 2024, 2027, 6754100000, 2238600000], ["Хэнтий", "УТ2401501301", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 160 суудал /Хэнтий, Галшар сум/", 2024, 2027, 3997800000, 1693400000], ["Төв", "УТ2401501357", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Төв, Баянцогт сум/", 2024, 2027, 3550600000, 976700000], ["Архангай", "УТ2401501686", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Архангай, Төвшрүүлэх сум/", 2024, 2027, 3629200000, 734200000], ["Сүхбаатар", "УТ2401501789", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал, дотуур байрны барилга, 100 ор /Сүхбаатар, Мөнххаан сум/", 2024, 2027, 19806500000, 16831500000], ["Орхон", "УТ2401502366", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Орхон, Баян-Өндөр сум, Оюут баг, 2а хороолол/", 2024, 2027, 4066600000, 1474400000], ["Улаанбаатар", "УТ2401502369", "Шилжих", "Сургууль", "Номын сан, урлаг заал бүхий сургуулийн барилгын өргөтгөл, 240 суудал /Өвөрхангай, Баянгол сум/", 2024, 2027, 5224900000, 1117200000], ["Архангай", "УТ2401502373", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Архангай, Өгийнуур сум/", 2024, 2027, 4641000000, 1328300000], ["Архангай", "УТ2401502374", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Архангай, Өлзийт сум/", 2024, 2028, 3826100000, 352300000], ["Архангай", "УТ2401502377", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Архангай, Эрдэнэбулган сум, 8 дугаар цэцэрлэг/", 2024, 2027, 4098600000, 553500000], ["Архангай", "УТ2401502378", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 50 ор /Архангай, Цэцэрлэг сум/", 2024, 2027, 1594000000, 42600000], ["Баянхонгор", "УТ2401502383", "Шилжих", "Сургууль", "Сургуулийн барилга, 250 суудал /Баянхонгор, Жаргалант сум/", 2024, 2027, 8108200000, 412400000], ["Баянхонгор", "УТ2401502384", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 280 суудал /Баянхонгор, Баянхонгор сум/", 2024, 2027, 6612100000, 2749900000], ["Булган", "УТ2401502386", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Булган, Сайхан сум/", 2024, 2028, 8487600000, 876400000], ["Говь-Алтай", "УТ2401502391", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Говь-Алтай, Есөнбулаг сум, Хантайшир-Эрдэм цогцолбор/", 2024, 2028, 17630700000, 8753600000], ["Говьсүмбэр", "УТ2401502392", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал, /Говьсүмбэр, Сүмбэр сум, 1 дүгээр сургууль/", 2024, 2027, 8624300000, 2559600000], ["Говьсүмбэр", "УТ2401502393", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилгын өргөтгөл, 120 ор /Говьсүмбэр, Сүмбэр сум, 6 дугаар цэцэрлэг/", 2024, 2027, 3770500000, 2698300000], ["Дархан-Уул", "УТ2401502395", "Шилжих", "Сургууль", "Сургуулийн барилга, 1500 суудал /Дархан-Уул, Дархан сум/", 2024, 2028, 26681400000, 6306400000], ["Дархан-Уул", "УТ2401502397", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 960 суудал /Дархан-Уул, Дархан сум, 10 дугаар баг, Оюуны ирээдүй цогцолбор сургууль/", 2024, 2028, 19398200000, 4215000000], ["Дархан-Уул", "УТ2401502399", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Дархан-Уул, Дархан сум, 14 дүгээр баг/", 2024, 2027, 6052400000, 1103500000], ["Дорноговь", "УТ2401502400", "Шилжих", "Их дээд", "Анагаахын шинжлэх ухааны үндэсний их сургуулийн салбар сургуулийн цогцолборын барилга /Дорноговь, Сайншанд сум/", 2024, 2028, 28866900000, 13090900000], ["Дорноговь", "УТ2401502401", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Дорноговь, Даланжаргалан сум/", 2024, 2027, 7332700000, 4641300000], ["Дорнод", "УТ2401502405", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал /Дорнод, Хэрлэн сум, Шинэ Хөгжил сургууль/", 2024, 2027, 11992100000, 4757000000], ["Завхан", "УТ2401502408", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 640 суудал /Завхан, Улиастай сум/", 2024, 2027, 15338700000, 5694700000], ["Завхан", "УТ2401502410", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Завхан, Эрдэнэхайрхан сум/", 2024, 2027, 3583900000, 1038200000], ["Завхан", "УТ2401502411", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Завхан, Улиастай сум/", 2024, 2027, 4721400000, 3006600000], ["Орхон", "УТ2401502413", "Шилжих", "Сургууль", "Сургуулийн барилга, 960 суудал /Орхон, Баян-Өндөр сум, 7 дугаар хороолол/", 2024, 2028, 16333800000, 6149700000], ["Орхон", "УТ2401502414", "Шилжих", "Сургууль", "Сургуулийн барилга, 960 суудал /Орхон, Баян-Өндөр сум, Оюут баг, 2А хороолол/", 2024, 2028, 16550500000, 5423000000], ["Орхон", "УТ2401502415", "Шилжих", "Дотуур байр", "Сургуулийн дотуур байрны барилга, 100 ор /Орхон, Баян-Өндөр сум, Ирээдүйн одод сургууль/", 2024, 2027, 3675100000, 802500000], ["Өвөрхангай", "УТ2401502418", "Шилжих", "Цэцэрлэг", "Тусгай хэрэгцээт хүүхдийн цэцэрлэгийн барилга, 150 ор /Өвөрхангай, Арвайхээр сум, 13 дугаар баг/", 2024, 2027, 4795800000, 267100000], ["Сүхбаатар", "УТ2401502420", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Сүхбаатар, Баруун-Урт сум, 3 дугаар сургууль/", 2024, 2028, 17903500000, 13269600000], ["Сэлэнгэ", "УТ2401502422", "Шилжих", "Спорт", "Спорт заалны барилга /Сэлэнгэ, Сүхбаатар сум, 2 дугаар сургууль/", 2024, 2027, 2216100000, 895300000], ["Сэлэнгэ", "УТ2401502423", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Сэлэнгэ, Мандал сум, 2 дугаар сургууль/", 2024, 2027, 14217100000, 9450900000], ["Увс", "УТ2401502432", "Шилжих", "Дотуур байр", "Ерөнхий боловсролын сургуулийн олон улсын стандарт хөтөлбөр хэрэгжүүлэх, дотуур байр, иж бүрэн хөлбөмбөгийн талбай /Увс, Улаангом сум, 1 дүгээр сургууль/", 2024, 2028, 12338200000, 9438100000], ["Увс", "УТ2401502433", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Увс, Давст сум/", 2024, 2027, 8105800000, 3645100000], ["Улаанбаатар", "УТ2401502455", "Шилжих", "Сургууль", "Монгол Улсын Консерваторын цогцолборын барилга /Улаанбаатар, Сүхбаатар дүүрэг/", 2024, 2029, 44664200000, 3406400000], ["Өвөрхангай", "УТ2401502472", "Шилжих", "Спорт", "Спорт заалны барилга, 250 суудал /Өвөрхангай, Гучин-Ус сум/", 2024, 2027, 3181800000, 469100000], ["Өвөрхангай", "УТ2401502477", "Шилжих", "Спорт", "Спорт заалны барилга, 250 суудал /Өвөрхангай, Уянга сум, 2 дугаар сургууль/", 2024, 2027, 2970900000, 467100000], ["Улаанбаатар", "УТ2401502480", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Улаанбаатар, Баянзүрх дүүрэг, 34 дүгээр хороо/", 2024, 2028, 21586300000, 8812400000], ["Улаанбаатар", "УТ2401502492", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 300 ор /Улаанбаатар, Баянгол дүүрэг/", 2024, 2027, 5580600000, 2000000000], ["Өвөрхангай", "УТ2401502529", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилгын өргөтгөл, 50 ор /Өвөрхангай, Зүүнбаян-Улаан сум, 3 дугаар баг/", 2024, 2027, 1780200000, 603500000], ["Хөвсгөл", "УТ2401502556", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 150 ор /Хөвсгөл, Цэцэрлэг сум/", 2024, 2027, 3071700000, 1924200000], ["Хөвсгөл", "УТ2401502557", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 240 ор /Хөвсгөл, Галт сум/", 2024, 2027, 10325100000, 609500000], ["Хөвсгөл", "УТ2401502558", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Хөвсгөл, Алаг-Эрдэнэ сум/", 2024, 2027, 8725000000, 376700000], ["Хөвсгөл", "УТ2401502560", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал, спорт заал /Хөвсгөл, Алаг-Эрдэнэ сум, Хатгал тосгон/", 2024, 2027, 8804000000, 606600000], ["Хөвсгөл", "УТ2401502561", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал /Хөвсгөл, Мөрөн сум, Гурван-Эрдэнэ сургууль/", 2024, 2027, 7314100000, 211200000], ["Хөвсгөл", "УТ2401502562", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 640 суудал /Хөвсгөл, Мөрөн сум, Эрдмийн далай цогцолбор сургууль/", 2024, 2027, 14058500000, 1213600000], ["Хөвсгөл", "УТ2401502563", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Хөвсгөл, Мөрөн сум, 8 дугаар цэцэрлэг/", 2024, 2027, 3342400000, 329700000], ["Хөвсгөл", "УТ2401502564", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Хөвсгөл, Мөрөн сум, 2 дугаар цэцэрлэг/", 2024, 2027, 4697900000, 764800000], ["Архангай", "УТ2401502580", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Архангай, Хашаат сум/", 2024, 2027, 4537600000, 593600000], ["Сүхбаатар", "УТ2401502588", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Сүхбаатар, Түвшинширээ сум/", 2024, 2027, 9618400000, 4633100000], ["Сүхбаатар", "УТ2401502589", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Сүхбаатар, Уулбаян сум/", 2024, 2027, 5042700000, 1570900000], ["Булган", "УТ2401502590", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 120 суудал /Булган, Баяннуур сум/", 2024, 2027, 2111600000, 578000000], ["Сүхбаатар", "УТ2401502594", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Сүхбаатар, Баяндэлгэр сум/", 2024, 2027, 4409700000, 1297700000], ["Ховд", "УТ2401502599", "Шилжих", "Дотуур байр", "Оюутны дотуур байрны барилга /Ховд/", 2024, 2027, 12941800000, 523000000], ["Сэлэнгэ", "УТ2401502605", "Шилжих", "Спорт", "Сургуулийн спорт заалны барилга /Сэлэнгэ, Сайхан сум, Номгон тосгон/", 2024, 2027, 2057000000, 313100000], ["Улаанбаатар", "УТ2401502606", "Шилжих", "Сургууль", "Бага сургуулийн өргөтгөлийн барилга /Улаанбаатар, Сүхбаатар дүүрэг, 9 дүгээр хороо, 4 дүгээр сургууль/", 2024, 2027, 6426800000, 2546700000], ["Улаанбаатар", "УТ2401502608", "Шилжих", "Сургууль", "\"Ногоон нуур-1008 айлын орон сууц\" төслийн хүрээнд хэрэгжүүлэх сургуулийн барилга, 960 суудал /Улаанбаатар, Сүхбаатар дүүрэг, 9 дүгээр хороо/", 2024, 2027, 17835300000, 3381000000], ["Завхан", "УТ2401502612", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Завхан, Түдэвтэй сум/", 2024, 2027, 3149500000, 539500000], ["Дархан-Уул", "УТ2401502616", "Шилжих", "Их дээд", "Анагаахын шинжлэх ухааны үндэсний их сургуулийн Дархан-Уул аймаг дахь салбар Анагаах ухааны сургуулийн эмнэлгийн өргөтгөлийн барилга /Дархан-Уул, Дархан сум/", 2024, 2027, 16268200000, 6060600000], ["Хэнтий", "УТ2411800153", "Шилжих", "Спорт", "Сургуулийн спорт заалны барилга /Хэнтий, Баян-Овоо сум/", 2024, 2027, 3368300000, 509100000], ["Увс", "УТ2601500471", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 75 ор /Увс, Наранбулаг сум/", 2026, 2027, 2678900000, 1398100000], ["Баян-Өлгий", "УТ2601500478", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Баян-Өлгий, Алтанцөгц сум/", 2026, 2027, 3322900000, 2559200000], ["Говь-Алтай", "УТ2601500482", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Говь-Алтай, Цээл сум/", 2026, 2027, 4540700000, 3540700000], ["Өвөрхангай", "УТ2601500706", "Шилжих", "Спорт", "Спорт заалны барилга, 250 суудал /Өвөрхангай, Хархорин сум, Номын хүрдэн сургууль/", 2026, 2027, 2950000000, 1750000000], ["Увс", "УТ2601500749", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Увс, Өндөрхангай сум/", 2026, 2028, 13890700000, 5724900000], ["Говь-Алтай", "УТ2601500992", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Говь-Алтай, Эрдэнэ сум/", 2026, 2027, 8350100000, 7350100000], ["Увс", "УТ2601501061", "Шилжих", "Спорт", "Ерөнхий боловсролын сургуулийн спорт заалны өргөтгөл, их засвар, гадна биеийн тамирын талбайн тохижилт /Увс, Баруунтуруун сум/", 2026, 2027, 5244900000, 3489800000], ["Төв", "УТ2601501312", "Шилжих", "Дотуур байр", "Дотуур байрны барилга /Төв, Дэлгэрхаан сум/", 2026, 2027, 2773600000, 1627300000], ["Төв", "УТ2601501314", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 150 ор /Төв, Зуунмод сум/", 2026, 2027, 4335100000, 2575200000], ["Ховд", "УТ2601501403", "Шилжих", "Сургууль", "Сургуулийн өргөтгөлийн барилга, 320 суудал /Ховд, Жаргалант сум, 2 дугаар баг, 7 дугаар сургууль/", 2026, 2027, 6596900000, 4123800000], ["Дорнод", "УТ2601501607", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Дорнод, Матад сум/", 2026, 2027, 4340600000, 2108700000], ["Сүхбаатар", "УТ2601501617", "Шилжих", "Спорт", "Сургуулийн спорт заалны барилга /Сүхбаатар, Баруун-Урт сум, 1 дүгээр сургууль/", 2026, 2027, 3049700000, 1763600000], ["Сүхбаатар", "УТ2601501629", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 200 ор /Сүхбаатар, Баруун-Урт сум, 8 дугаар баг/", 2026, 2027, 7193000000, 4353200000], ["Говь-Алтай", "УТ2601501631", "Шилжих", "Спорт", "Спорт заалны барилга /Говь-Алтай, Есөнбулаг сум, Баянхайрхан баг/", 2026, 2027, 1698400000, 992300000], ["Сүхбаатар", "УТ2601501638", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 75 ор /Сүхбаатар, Халзан сум, 1 дүгээр баг/", 2026, 2027, 3311400000, 2280400000], ["Архангай", "УТ2601501644", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл /Архангай, Эрдэнэбулган сум, 5 дугаар сургууль/", 2026, 2027, 6167400000, 3873000000], ["Дорнод", "УТ2601501687", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 80 ор /Дорнод, Булган сум/", 2026, 2027, 3924600000, 2379000000], ["Улаанбаатар", "УТ2601501767", "Шилжих", "Сургууль", "Сургуулийн өргөтгөлийн барилга, 640 суудал /Улаанбаатар, Сонгинохайрхан дүүрэг, 13 дугаар хороо, 122 дугаар сургууль/", 2026, 2028, 18135500000, 5725300000], ["Улаанбаатар", "УТ2601501777", "Шилжих", "Сургууль", "Сургуулийн өргөтгөлийн барилга, 640 суудал /Улаанбаатар, Баянгол дүүрэг, 33 дугаар хороо, 13 дугаар сургууль/", 2026, 2028, 22823800000, 6001800000], ["Баян-Өлгий", "УТ2601501780", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Баян-Өлгий, Баяннуур сум/", 2026, 2028, 3070000000, 1349800000], ["Улаанбаатар", "УТ2601501785", "Шилжих", "Сургууль", "Сургуулийн барилга худалдаж авах, түрээсийн гэрээний үлдэгдэл санхүүжилт, 960 суудал /Улаанбаатар, Баянгол дүүрэг/", 2026, 2028, 26929600000, 9026700000], ["Архангай", "УТ2601501953", "Шилжих", "Их дээд", "Хангайн бүсийн Анагаахын шинжлэх ухааны үндэсний их сургуулийн сувилахуйн сургалт, эрдэм шинжилгээ, эрүүл мэндийн тусламж, үйлчилгээний цогцолборын гадна тохижилт /Архангай, Эрдэнэбулган сум/", 2026, 2027, 3076500000, 1880500000], ["Улаанбаатар", "УТ2601501960", "Шилжих", "Дотуур байр", "Шинжлэх Ухаан Технологийн Их Сургуулийн оюутны дотуур байрны барилга /Улаанбаатар, Баянзүрх дүүрэг/", 2026, 2028, 15866300000, 5604900000], ["Улаанбаатар", "УТ2601502094", "Шилжих", "Спорт", "Анагаахын шинжлэх ухааны үндэсний их сургуулийн спорт заалны барилга /Улаанбаатар/", 2026, 2027, 10289900000, 7789900000], ["Дорнод", "УТ2601502103", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Дорнод, Хэрлэн сум/", 2026, 2028, 16870000000, 8897200000], ["Архангай", "УТ2601502104", "Шилжих", "Сургууль", "Сургуулийн барилга, 320 суудал /Архангай, Өлзийт сум/", 2026, 2028, 10418900000, 3553200000], ["Баян-Өлгий", "УТ2601502108", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Баян-Өлгий, Алтай сум/", 2026, 2027, 4960000000, 3298700000], ["Архангай", "УТ2601502110", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 200 ор /Архангай, Эрдэнэбулган сум, 6 дугаар цэцэрлэг/", 2026, 2028, 6970700000, 2782800000], ["Улаанбаатар", "УТ2601502111", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Улаанбаатар, Багахангай дүүрэг, 1 дүгээр хороо/", 2026, 2027, 17879500000, 15379500000], ["Улаанбаатар", "УТ2601502112", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, шинэчлэлт /Улаанбаатар, Сүхбаатар дүүрэг, 1 дүгээр сургууль/", 2026, 2027, 3417500000, 2417500000], ["Улаанбаатар", "УТ2601502116", "Шилжих", "Цогцолбор", "Бага сургууль, цэцэрлэгийн цогцолборын барилгын үлдэгдэл санхүүжилт, 240 суудал /Улаанбаатар, Чингэлтэй дүүрэг/", 2026, 2027, 1751900000, 751900000], ["Баян-Өлгий", "УТ2601502121", "Шилжих", "Спорт", "Спорт заалны барилга /Баян-Өлгий, Цэнгэл сум, 3 дугаар сургууль/", 2026, 2027, 1875800000, 875800000], ["Дорнод", "УТ2610700052", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Дорнод, Дашбалбар сум/", 2026, 2027, 6101900000, 3033200000], ["Говь-Алтай", "УТ2101500204", "Шилжих", "Цэцэрлэг", "Цэцэрлэгийн барилга, 75 ор /Говь-Алтай, Алтай сум/", 2019, 2027, 3181400000, 420500000], ["Сүхбаатар", "УТ2101500546", "Шилжих", "Сургууль", "Сургуулийн барилга, 640 суудал /Сүхбаатар, Эрдэнэцагаан сум, 2 дугаар сургууль/", 2019, 2028, 16308300000, 1500000000], ["Хөвсгөл", "УТ2001500556", "Шилжих", "Сургууль", "Сургуулийн барилга, 960 суудал /Хөвсгөл, Тариалан сум/", 2019, 2028, 15875300000, 1000000000], ["Говь-Алтай", "УТ2401502390", "Шилжих", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Говь-Алтай, Дэлгэр сум/", 2024, 2027, 3153900000, 409400000], ["Төв", "УТ2401502429", "Шилжих", "Сургууль", "Сургуулийн барилгын өргөтгөл, 320 суудал /Төв, Зуунмод сум, 5 дугаар сургууль/", 2024, 2027, 8832700000, 1670100000], ["Сүхбаатар", "УТ2001551952", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 200 ор /Сүхбаатар, Эрдэнэцагаан сум/", 2027, 2028, 6956100000, 2503900000], ["Баянхонгор", "УТ2701101009", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Баянхонгор, Бөмбөгөр сум/", 2027, 2029, 11609400000, 2699600000], ["Завхан", "УТ2701500021", "Шинэ", "Сургууль", "Сургуулийн барилга, 160 Суудал /Завхан, Яруу сум/", 2027, 2029, 6567500000, 1773000000], ["Завхан", "УТ2701500025", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Завхан, Идэр сум/", 2027, 2028, 3123700000, 1439800000], ["Говь-Алтай", "УТ2701500039", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 320 ор /Говь-Алтай, Есөнбулаг сум/", 2027, 2028, 7702400000, 2699600000], ["Хөвсгөл", "УТ2701500041", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Хөвсгөл, Түнэл сум/", 2027, 2029, 12274800000, 3313700000], ["Говь-Алтай", "УТ2701500062", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Говь-Алтай, Дарви сум/", 2027, 2028, 4574900000, 2057700000], ["Сэлэнгэ", "УТ2701500133", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Сэлэнгэ, Орхон сум/", 2027, 2028, 5491600000, 1976700000], ["Говь-Алтай", "УТ2701501042", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Говь-Алтай, Есөнбулаг сум, 7 дугаар цэцэрлэг/", 2027, 2029, 7804200000, 2106800000], ["Говь-Алтай", "УТ2701501046", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал, Багшийн хөгжлийн төвийн барилга /Говь-Алтай, Шарга сум/", 2027, 2029, 12148800000, 3279700000], ["Улаанбаатар", "УТ2701501054", "Шинэ", "Сургууль", "Сургуулийн хоолны заал, цайны газрын өргөтгөлийн барилга /Улаанбаатар, Сүхбаатар дүүрэг, 58 дугаар сургууль/", 2027, 2027, 3655300000, 3655300000], ["Улаанбаатар", "УТ2701501082", "Шинэ", "Спорт", "Сургуулийн өргөтгөл, спорт заалны барилга /Улаанбаатар, Сүхбаатар дүүрэг, 5 дугаар хороо, 11 дүгээр сургууль/", 2027, 2028, 8258300000, 4079400000], ["Улаанбаатар", "УТ2701501085", "Шинэ", "Сургууль", "Сургуулийн барилга, 960 суудал /Улаанбаатар, Багануур дүүрэг/", 2027, 2029, 32382000000, 8741800000], ["Өмнөговь", "УТ2701501116", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Өмнөговь, Мандал-Овоо сум/", 2027, 2028, 6100000000, 2195700000], ["Булган", "УТ2701501126", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Булган, Булган сум, 6 дугаар цэцэрлэг/", 2027, 2028, 7289000000, 2623600000], ["Булган", "УТ2701501135", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 110 ор /Булган, Булган сум, 3 дугаар сургууль/", 2027, 2028, 5912000000, 2128000000], ["Архангай", "УТ2701501168", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Архангай, Өндөр-Улаан сум/", 2027, 2029, 18500000000, 2994200000], ["Төв", "УТ2701501172", "Шинэ", "Сургууль", "Сургуулийн барилгын өргөтгөл, 640 суудал /Төв, Жаргалант сум/", 2027, 2029, 9350000000, 2524100000], ["Улаанбаатар", "УТ2701501218", "Шинэ", "Сургууль", "Сургуулийн барилгыг буулгаж барих, 960 суудал /Улаанбаатар, Сүхбаатар дүүрэг, 4 дүгээр хороо, 45 дугаар сургууль/", 2027, 2029, 28158700000, 5067700000], ["Улаанбаатар", "УТ2701501229", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга худалдаж авах /Улаанбаатар, Баянзүрх дүүрэг, 8, 26, 38 дугаар хороо/", 2027, 2028, 15223000000, 5479400000], ["Улаанбаатар", "УТ2701501231", "Шинэ", "Сургууль", "Сургуулийн барилга, 480 суудал /Улаанбаатар, Сонгинохайрхан дүүрэг, 27 дугаар хороо/", 2027, 2029, 18000000000, 5834900000], ["Улаанбаатар", "УТ2701501236", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилгын хүчитгэл /Улаанбаатар, Сүхбаатар дүүрэг, 3 дугаар хороо, 160 дугаар цэцэрлэг/", 2027, 2027, 669000000, 669000000], ["Улаанбаатар", "УТ2701501246", "Шинэ", "Сургууль", "Сургуулийн барилга, 960 суудал /Улаанбаатар, Сүхбаатар дүүрэг, 9 дүгээр хороо/", 2027, 2029, 26280000000, 4729700000], ["Улаанбаатар", "УТ2701501247", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Улаанбаатар, Сүхбаатар дүүрэг, 11 дүгээр хороо, 116 дугаар тусгай сургууль/", 2027, 2028, 5266000000, 3895500000], ["Улаанбаатар", "УТ2701501249", "Шинэ", "Сургууль", "Сургуулийн барилга, 960 суудал /Улаанбаатар, Сүхбаатар дүүрэг, 11 дүгээр хороо/", 2027, 2029, 26280000000, 4729700000], ["Дундговь", "УТ2701501256", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 80 ор /Дундговь, Адаацаг сум/", 2027, 2028, 3000000000, 1079800000], ["Дорнод", "УТ2701501262", "Шинэ", "Сургууль", "Сургуулийн барилга, 160 суудал, спорт заал, номын сангийн барилга /Дорнод, Гурванзагал сум/", 2027, 2028, 10641300000, 3830300000], ["Булган", "УТ2701501278", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 50 ор /Булган, Хангал сум/", 2027, 2028, 3408500000, 1533600000], ["Увс", "УТ2701501283", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Увс, Өмнөговь сум/", 2027, 2029, 17470400000, 4716300000], ["Баянхонгор", "УТ2701501290", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Баянхонгор, Эрдэнэцогт сум/", 2027, 2028, 3262600000, 1174400000], ["Баянхонгор", "УТ2701501301", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Баянхонгор, Баянхонгор сум, 9 дүгээр баг/", 2027, 2028, 7804200000, 2809100000], ["Дундговь", "УТ2701501302", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилгын өргөтгөл, 75 ор /Дундговь, Дэлгэрхангай сум/", 2027, 2028, 2268700000, 816600000], ["Увс", "УТ2701501306", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Увс, Малчин сум/", 2027, 2028, 13316000000, 4793000000], ["Увс", "УТ2701501324", "Шинэ", "Сургууль", "Сургуулийн спорт заалны барилга /Увс, Улаангом сум, 2 дугаар сургууль/", 2027, 2028, 3690900000, 1328500000], ["Баян-Өлгий", "УТ2701501365", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Баян-Өлгий, Толбо сум/", 2027, 2029, 21157900000, 5711800000], ["Увс", "УТ2701501378", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Увс, Зүүнхангай сум/", 2027, 2028, 14695000000, 5289400000], ["Сэлэнгэ", "УТ2701501382", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 75 ор /Сэлэнгэ, Шаамар сум, Дулаанхаан тосгон/", 2027, 2027, 1735900000, 1735900000], ["Сэлэнгэ", "УТ2701501399", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 75 ор /Сэлэнгэ, Мандал сум, Түнхэл тосгон/", 2027, 2028, 3094900000, 1114000000], ["Увс", "УТ2701501401", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилгын өргөтгөл, 75 ор /Увс, Зүүнхангай сум/", 2027, 2028, 3558000000, 1280700000], ["Дорнод", "УТ2701501409", "Шинэ", "Сургууль", "Сургуулийн барилга, 160 суудал, спорт заал, номын сангийн барилга /Дорнод, Цагаан-Овоо сум/", 2027, 2028, 10641300000, 3830300000], ["Дорнод", "УТ2701501410", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Дорнод, Баян-Уул сум/", 2027, 2028, 6537400000, 2353100000], ["Дорнод", "УТ2701501411", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 100 ор /Дорнод, Сэргэлэн сум/", 2027, 2028, 5142500000, 1851000000], ["Сэлэнгэ", "УТ2701501439", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Сэлэнгэ, Баянгол сум/", 2027, 2029, 8567300000, 2312800000], ["Өвөрхангай", "УТ2701501442", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Өвөрхангай, Арвайхээр сум/", 2027, 2029, 21614300000, 5834900000], ["Архангай", "УТ2701501443", "Шинэ", "Сургууль", "Сургуулийн барилга, 960 суудал /Архангай, Эрдэнэбулган сум/", 2027, 2029, 24576000000, 4729700000], ["Өвөрхангай", "УТ2701501445", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 100 ортой /Өвөрхангай, Бат-Өлзий сум/ ", 2027, 2029, 5118500000, 872600000], ["Архангай", "УТ2701501450", "Шинэ", "Дотуур байр", "Дотуур байрны барилга, 160 ор /Архангай, Хайрхан сум/", 2027, 2028, 6105300000, 2472300000], ["Сэлэнгэ", "УТ2701501456", "Шинэ", "Спорт", "Сургуулийн спорт заалны барилга /Сэлэнгэ, Сүхбаатар сум, 1 дүгээр сургууль/", 2027, 2028, 2790000000, 1004200000], ["Сэлэнгэ", "УТ2701501530", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга худалдаж авах /Сэлэнгэ, Баянгол сум, 1 дүгээр баг/", 2027, 2028, 8013000000, 2699600000], ["Дорнод", "УТ2701501539", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Дорнод, Хэрлэн сум, 1 дүгээр баг/", 2027, 2028, 4094200000, 1473700000], ["Улаанбаатар", "УТ2701501544", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Улаанбаатар, Хан-Уул дүүрэг, 52 дугаар сургууль/", 2027, 2029, 18011500000, 3050500000], ["Улаанбаатар", "УТ2701501579", "Шинэ", "Спорт", "Сургуулийн спорт заалны барилга /Улаанбаатар, Баянгол дүүрэг, Сэтгэмж сургууль/", 2027, 2029, 9273800000, 2503600000], ["Улаанбаатар", "УТ2701501580", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 200 ор /Улаанбаатар, Багахангай дүүрэг/", 2027, 2028, 7800000000, 2807600000], ["Дорнод", "УТ2701501581", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Дорнод, Чулуунхороот сум/", 2027, 2028, 4600000000, 1655700000], ["Увс", "УТ2701501582", "Шинэ", "Спорт", "Сургуулийн урлаг болон спорт заалны барилга /Увс, Улаангом сум, 1 дүгээр сургууль/", 2027, 2028, 5399600000, 1943600000], ["Улаанбаатар", "УТ2701501583", "Шинэ", "Боловсрол", "Боловсролын хүртээмжийг сайжруулах төсөл /Улаанбаатар, Баянгол, Хан-Уул дүүрэг/", 2027, 2029, 70000000000, 17609100000], ["Увс", "УТ2701501584", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 150 ор /Увс, Өндөрхангай сум/", 2027, 2028, 6137400000, 2209200000], ["Увс", "УТ2701501585", "Шинэ", "Спорт", "Сургуулийн спорт заалны барилга /Увс, Ховд сум/", 2027, 2028, 3362100000, 1157300000], ["Төв", "УТ2701501586", "Шинэ", "Спорт", "Сургуулийн спорт заалны барилга /Төв, Угтаалцайдам сум/", 2027, 2028, 3943800000, 1419600000], ["Өмнөговь", "УТ2701501587", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 200 ор /Өмнөговь, Даланзадгад сум/", 2027, 2028, 7500000000, 2699600000], ["Ховд", "УТ2701501588", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Ховд, Булган сум/", 2027, 2029, 22984100000, 5170700000], ["Ховд", "УТ2701501589", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Ховд, Мянгад сум/", 2027, 2029, 18054800000, 4061700000], ["Улаанбаатар", "УТ2701501590", "Шинэ", "Цогцолбор", "Тусгай хэрэгцээт хүүхдийн бага сургууль, цэцэрлэгийн цогцолборын барилга /Улаанбаатар, Сүхбаатар дүүрэг, 13 дугаар хороо/", 2027, 2028, 6559200000, 2656100000], ["Архангай", "УТ2701501591", "Шинэ", "Сургууль", "Сургуулийн барилгын дуусгал, 320 суудал /Архангай, Өлзийт сум/", 2027, 2028, 3842300000, 1383000000], ["Сэлэнгэ", "УТ2701501592", "Шинэ", "Сургууль", "Сургуулийн барилгын өргөтгөлийн дуусгал /Сэлэнгэ, Мандал сум, 3 дугаар сургууль/", 2027, 2028, 8575600000, 3086800000], ["Говь-Алтай", "УТ2701501593", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Говь-Алтай, Алтай сум/", 2027, 2029, 18054800000, 4874100000], ["Баянхонгор", "УТ2701501594", "Шинэ", "Сургууль", "Сургуулийн барилга, 960 суудал /Баянхонгор, Баянхонгор сум, Номгон сургууль/", 2027, 2029, 32030100000, 9601700000], ["Өвөрхангай", "УТ2701501595", "Шинэ", "Спорт", "Сургуулийн спорт заалны барилга /Өвөрхангай, Хужирт сум, 2 дугаар сургууль/", 2027, 2028, 3000000000, 1079800000], ["Улаанбаатар", "УТ2701501596", "Шинэ", "Боловсрол", "Залуу инженерүүдийн ордон /Улаанбаатар, Чингэлтэй дүүрэг/", 2027, 2029, 13000000000, 3509400000], ["Хөвсгөл", "УТ2701501597", "Шинэ", "Сургууль", "Сургуулийн барилгын шинэчлэл /Хөвсгөл, Баянзүрх сум/", 2027, 2027, 4300000000, 4300000000], ["Улаанбаатар", "УТ2701501599", "Шинэ", "Сургууль", "Сургуулийн барилга, 480 суудал /Улаанбаатар, Баянгол дүүрэг, Шинэ эхлэл олон улсын хөтөлбөртэй сургууль/", 2027, 2029, 22984100000, 6204800000], ["Улаанбаатар", "УТ2701501600", "Шинэ", "Спорт", "Усан бассейн бүхий спорт цогцолборын барилга /Улаанбаатар, Чингэлтэй дүүрэг, 149 дүгээр сургууль/", 2027, 2028, 9200000000, 3311500000], ["Улаанбаатар", "УТ2701501601", "Шинэ", "Спорт", "Усан бассейн бүхий спорт цогцолборын барилга /Улаанбаатар, Чингэлтэй дүүрэг, 57 дугаар сургууль/", 2027, 2028, 9200000000, 3311500000], ["Улсын хэмжээнд", "УТ2701501608", "Шинэ", "Сургууль", "\"Ногоон сургууль\" төсөл /Улсын хэмжээнд/", 2027, 2027, 17100000000, 17100000000], ["Улаанбаатар", "УТ2701501609", "Шинэ", "Сургууль", "“Өсвөрийн инженерүүдийн инновацын төв”-ийн барилга /Улаанбаатар, Баянгол дүүрэг, 11 дүгээр хороо/", 2027, 2029, 20000000000, 2000000000], ["Сэлэнгэ", "УТ2701501610", "Шинэ", "Сургууль", "Бага сургуулийн барилгын дуусгал, 240 суудал /Сэлэнгэ, Хүдэр сум/", 2027, 2028, 3371300000, 1500000000], ["Улаанбаатар", "УТ2701501611", "Шинэ", "Сургууль", "БНЭУ-ын буцалтгүй тусламжаар хэрэгжиж байгаа \"Энэтхэг Монголын найрамдал\" сургуулийн гадна шугам сүлжээ худалдан авах, гадна тохижилт /Улаанбаатар, Хан-Уул дүүрэг/", 2027, 2028, 4417800000, 2685500000], ["Дорнод", "УТ2701501466", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Дорнод, Дашбалбар сум/", 2027, 2029, 19973500000, 1500000000], ["Хангай, Хойд, Төв, Баруун бүс", "УТ2701501612", "Шинэ", "Дотуур байр", "Бүсийн төрөлжсөн ахлах сургуулийн дотуур байр, 300 ор /Хангай, Хойд, Төв, Баруун бүс/", 2027, 2029, 68528800000, 10000000000], ["Увс", "УТ2701501613", "Шинэ", "Спорт", "Ерөнхий боловсролын сургуулийн биеийн тамирын талбай /Увс, Улаангом сум, 3 дугаар сургууль/", 2027, 2028, 349500000, 104800000], ["Увс", "УТ2701501614", "Шинэ", "Спорт", "Ерөнхий боловсролын сургуулийн биеийн тамирын талбай /Увс, Улаангом сум, 4 дүгээр сургууль/", 2027, 2028, 349500000, 104800000], ["Увс", "УТ2701501615", "Шинэ", "Сургууль", "Ерөнхий боловсролын сургуулийн гадна хашаа, гадна орчны тохижилт /Увс, Улаангом сум, 4 дүгээр сургууль/", 2027, 2028, 600000000, 180000000], ["Дорнод", "УТ2001500540", "Шинэ", "Сургууль", "Сургуулийн барилгын дуусгал, 640 суудал /Дорнод, Хэрлэн сум, 3 дугаар баг/", 2027, 2028, 5700000000, 2000000000], ["Говь-Алтай", "УТ2701501616", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Говь-Алтай, Цогт сум/", 2027, 2029, 15859700000, 2000000000], ["Дундговь", "УТ2701501617", "Шинэ", "Сургууль", "Сургуулийн барилга, 240 суудал /Дундговь, Дэлгэрцогт сум/", 2027, 2028, 7650000000, 1500000000], ["Архангай", "УТ2701501618", "Шинэ", "Сургууль", "Сургуулийн барилга, 300 суудал /Архангай, Цэнхэр сум/", 2027, 2028, 9104000000, 2000000000], ["Говь-Алтай", "УТ2701501619", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал /Говь-Алтай, Жаргалан сум/", 2027, 2028, 7872400000, 2491600000], ["Архангай", "УТ2701501620", "Шинэ", "Сургууль", "Сургуулийн барилга, 320 суудал үлдэгдэл санхүүжилт /Архангай, Хайрхан сум/", 2027, 2027, 644400000, 644400000], ["Увс", "УТ2701501402", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Увс, Улаангом сум, 2 дугаар сургууль/", 2027, 2029, 17470400000, 2280600000], ["Улаанбаатар", "УТ2701501621", "Шинэ", "Сургууль", "Сургуулийн барилга, 640 суудал /Улаанбаатар, Баянзүрх дүүрэг, 19 дүгээр хороо/", 2027, 2029, 21974900000, 3000000000], ["Улаанбаатар", "УТ2701501622", "Шинэ", "Сургууль", "Сургуулийн барилга, 960 суудал /Улаанбаатар, Сонгинохайрхан дүүрэг/", 2027, 2029, 19000000000, 2000000000], ["Увс", "УТ2701501623", "Шинэ", "Сургууль", "Сургуулийн барилгын өргөтгөл /Увс, Улаангом сум, 6 дугаар сургууль/", 2027, 2028, 6036800000, 1497400000], ["Улаанбаатар", "УТ2701501624", "Шинэ", "Сургууль", "Сургуулийн барилгын өргөтгөл, 640 суудал /Улаанбаатар, Хан-Уул дүүрэг, 34 дүгээр сургууль/", 2027, 2029, 21354100000, 4413200000], ["Улаанбаатар", "УТ2701501176", "Шинэ", "Спорт", "Спорт заалны барилга /Улаанбаатар, Хан-Уул дүүрэг/", 2027, 2028, 2627000000, 1000000000], ["Улаанбаатар", "УТ2701501625", "Шинэ", "Сургууль", "Сургуулийн барилгын хүзүүвчийн барилга /Улаанбаатар, Сонгинохайрхан дүүрэг, 8 дугаар хороо, 67 дугаар сургууль/", 2027, 2028, 1471500000, 1000000000], ["Улаанбаатар", "УТ2701501626", "Шинэ", "Спорт", "Сургуулийн спорт заалны барилга /Улаанбаатар, Баянгол дүүрэг, Эрдмийн-Ундраа сургууль/", 2027, 2028, 9273800000, 3000000000], ["Улсын хэмжээнд", "УТ2701501627", "Шинэ", "Боловсрол", "Тусгай зориулалтын арга хэмжээ /Улсын хэмжээнд/", 2027, 2029, 38558000000, 20000000000], ["Улаанбаатар", "УТ2701501628", "Шинэ", "Спорт", "Усан бассейн бүхий спорт заалны барилга дэд бүтцийн холболт /Улаанбаатар, Баянгол дүүрэг, 47 дугаар сургууль/", 2027, 2029, 10273800000, 3000000000], ["Дорнод", "УТ2701501629", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Дорнод, Хэрлэн сум, 2 дугаар баг/", 2027, 2028, 5200000000, 2000000000], ["Дорнод", "УТ2701501630", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Дорнод, Хэрлэн сум, 3 дугаар баг/", 2027, 2028, 5200000000, 2000000000], ["Дорнод", "УТ2701501631", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 100 ор /Дорнод, Хэрлэн сум, 7 дугаар баг/", 2027, 2028, 5200000000, 2000000000], ["Улаанбаатар", "УТ2701501632", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга 200 ор /Улаанбаатар, Сүхбаатар дүүрэг, 40 дүгээр цэцэрлэг/", 2027, 2028, 8200000000, 2000000000], ["Баянхонгор", "УТ2701501633", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга 150 ор /Баянхонгор, Баацагаан сум/", 2027, 2028, 6102000000, 2000000000], ["Улаанбаатар", "УТ2701501634", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 200 ор /Улаанбаатар, Хан-Уул дүүрэг/", 2027, 2028, 7500000000, 1891400000], ["Улаанбаатар", "УТ2701501635", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Улаанбаатар, Сонгинохайрхан дүүрэг/", 2027, 2028, 6000000000, 2000000000], ["Ховд", "УТ2701501636", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн барилга, 240 ор /Ховд, Жаргалант сум, 11 дүгээр цэцэрлэг/", 2027, 2028, 10120500000, 3500000000], ["Дундговь", "УТ2701501637", "Шинэ", "Цэцэрлэг", "Цэцэрлэгийн өргөтгөлийн барилга /Дундговь, Сайнцагаан сум, 3 дугаар цэцэрлэг/", 2027, 2028, 1904900000, 1000000000], ["Увс", "УТ2701501638", "Шинэ", "Сургууль", "Сургуулийн барилгын их засвар, гадна талбайн тохижилт /Увс, Улаангом сум, 2 дугаар сургууль/", 2027, 2028, 7000000000, 2100000000], ["Улаанбаатар", "УТ2701501639", "Шинэ", "Сургууль", "Тусгай хэрэгцээт хүүхдийн 70 дугаар сургуулийн их засвар /Улаанбаатар, Баянгол дүүрэг/", 2027, 2027, 1500000000, 1500000000], ["Улсын хэмжээнд", "УТ2501513951", "Шилжих", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Улсын хэмжээнд/", 2025, 2027, 3182000000, 181900000], ["Улаанбаатар", "УТ2701501640", "Шинэ", "Тоног төхөөрөмж", "“Хиймэл оюун ухаанд суурилсан, интерактив хөдөлгөөнт роботын сургалтын технологи нэвтрүүлэх тоног төхөөрөмж /Улаанбаатар/” ", 2027, 2027, 1000000000, 1000000000], ["Увс", "УТ2701501641", "Шинэ", "Тоног төхөөрөмж", "“Шүд угаах цаг” хөтөлбөрийг хэрэгжүүлэхэд шаардагдах тоног төхөөрөмж /Увс/", 2027, 2027, 500000000, 500000000], ["Өвөрхангай", "УТ2701501642", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Өвөрхангай/", 2027, 2027, 1000000000, 1000000000], ["Төвийн бүс", "УТ2701501643", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Төвийн бүс/ ", 2027, 2027, 5000000000, 5000000000], ["Увс", "УТ2701501644", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Увс, Улаангом сум, 3, 4 дүгээр сургууль/", 2027, 2027, 1100000000, 1100000000], ["Улаанбаатар", "УТ2701501645", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Улаанбаатар, Багануур, Багахангай, Налайх дүүрэг/ ", 2027, 2027, 1000000000, 1000000000], ["Улаанбаатар", "УТ2701501646", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Улаанбаатар, Багахангай, Налайх дүүрэг/", 2027, 2027, 225000000, 225000000], ["Улаанбаатар", "УТ2701501500", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Улаанбаатар, Баянгол дүүрэг/", 2027, 2027, 4012900000, 4012900000], ["Улаанбаатар", "УТ2701501647", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Улаанбаатар, Баянзүрх дүүрэг/", 2027, 2027, 3000000000, 3000000000], ["Улаанбаатар", "УТ2701501648", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Улаанбаатар, Сүхбаатар, Чингэлтэй дүүрэг/", 2027, 2027, 3000000000, 3000000000], ["Улсын хэмжээнд", "УТ2701501655", "Шилжих", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Улсын хэмжээнд/", 2027, 2027, 65000000000, 65000000000], ["Хөвсгөл", "УТ2701501650", "Шинэ", "Тоног төхөөрөмж", "Боловсролын салбарын тоног төхөөрөмж /Хөвсгөл/", 2027, 2027, 1000000000, 1000000000], ["Улсын хэмжээнд", "УТ2701501651", "Шинэ", "Тоног төхөөрөмж", "Ерөнхий боловсролын сургуульд \"Боловсролын хөтөлбөр бүхий цахим анги байгуулах\" /Улсын хэмжээнд/", 2027, 2027, 10000000000, 10000000000], ["Улаанбаатар", "УТ2701501652", "Шинэ", "Тоног төхөөрөмж", "Ерөнхий боловсролын сургуульд шаардлагатай сургалтын тоног төхөөрөмж /Улаанбаатар, Хан-Уул дүүрэг/", 2027, 2027, 1000000000, 1000000000], ["Улсын хэмжээнд", "УТ2701501653", "Шинэ", "Тоног төхөөрөмж", "Ерөнхий боловсролын сургуулийн дотуур байрны тоног төхөөрөмж /Улсын хэмжээнд/", 2027, 2027, 10000000000, 10000000000], ["Хөвсгөл", "УТ2401500498", "Шилжих", "МБТБ", "Политехник коллежийн цогцолборын барилга, 800 суудал /Хөвсгөл, Мөрөн сум/", 2024, 2027, 19095300000, 8802200000], ["Баянхонгор", "УТ2401502382", "Шилжих", "Дотуур байр", "Мэргэжлийн сургалт, үйлдвэрлэлийн төвийн дотуур байрны барилга, 150 ор /Баянхонгор, Баянхонгор сум/", 2024, 2027, 6603700000, 218700000], ["Завхан", "УТ2401502409", "Шилжих", "Дотуур байр", "Хөгжим бүжгийн коллежийн дотуур байрны барилга, 150 ор /Завхан, Улиастай сум/", 2024, 2028, 5603200000, 800000000], ["Сүхбаатар", "УТ2701501396", "Шинэ", "Дотуур байр", "Мэргэжлийн боловсролын сургууль, дотуур байрны барилга /Сүхбаатар, Баруун-Урт сум/", 2027, 2029, 29128100000, 5242200000], ["Улаанбаатар", "УТ2701501575", "Шинэ", "МБТБ", "Монгол-Солонгосын политехникийн коллежийн харьяа \"Хөнгөн үйлдвэрийн чадамжийн төв\"-ийн барилга /Улаанбаатар, Хан-Уул дүүрэг, 3 дугаар хороо/", 2027, 2028, 5150000000, 2317100000], ["Улаанбаатар", "УТ2701501598", "Шинэ", "МБТБ", "Үйлдвэрлэл, урлалын политехник коллежийн өргөтгөлийн барилга /Улаанбаатар, Сүхбаатар дүүрэг/", 2027, 2028, 9929500000, 3574100000], ["Дорнод", "УТ2701501654", "Шинэ", "МБТБ", "Политехник коллежийн барилга, 640 суудал /Дорнод, Хэрлэн сум/", 2027, 2029, 27000000000, 3000000000]];
+const kinds=['Сургууль','Цэцэрлэг','Спорт','Дотуур байр','МБТБ','Цогцолбор','Тоног төхөөрөмж','Их дээд','Боловсрол']
+const projectsFor=i=>i===9?projects:projects.filter(r=>r[3]===kinds[i])
+const data=kinds.map((n,i)=>[i===2?'Спорт заал':n,['Шинэ','Шилжих'].flatMap(p=>projectsFor(i).filter(r=>r[2]===p).reduce(([a,b,c],r)=>[a+1,b+r[7],c+r[8]],[0,0,0]))])
+data.push(['Нийт дүн',data.reduce((a,[,v])=>a.map((x,j)=>x+v[j]),Array(6).fill(0))]);
+
+const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),box=$('aside'),fmt=x=>(x/1000000000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let faces=[],id=-1,X=0,Z=0,anchors=[],seed=321
+const rand=()=>((seed=seed*16807%2147483647)/2147483647),co=Math.cos,si=Math.sin,pi=Math.PI
+function face(c,...v){
+let [a,b,d]=v,u=b.map((x,i)=>x-a[i]),w=d.map((x,i)=>x-a[i]),[l,m,n]=u,[r,s,t]=w,A=m*t-n*s,B=n*r-l*t,C=l*s-m*r,k=.85+.206*(-A*.45+B*.83+C*.32)/Math.hypot(A,B,C);
+let h=parseInt(c,16),col=(R,G,H)=>((255<<24)|(Math.min(255,H)<<16)|(Math.min(255,G)<<8)|Math.min(255,R)),R=(h>>16)*k,G=(h>>8&255)*k,H=(h&255)*k;
+faces.push([id,col(R,G,H),col(R*1.1+35,G*1.05+21,H*.73),v.map(([x,y,z])=>[X+x,y,Z+z])])}
+function block(x,y,z,w,h,d,c){
+let v=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:0),z+(i&4?d:-d)/2])
+for(let q of [[2,6,7,3],[4,5,7,6],[1,0,2,3],[5,1,3,7],[0,4,6,2]])face(c,...q.map(i=>v[i]))}
+function cone(x,y,z,r,R,h,c,N=10){
+let pt=(i,b)=>[x+co(2*pi*i/N)*(b?R:r),y+h*b,z+si(2*pi*i/N)*(b?R:r)]
+for(let i=0;i<N;i++){face(c,pt(i,0),pt(i,1),pt(i+1,1),pt(i+1,0));if(R)face(c,[x,y+h,z],pt(i+1,1),pt(i,1))}}
+const doors=[],signs=[],ivory='faf9f3',glass='315978',steel='577691',stone='dadfe2',slate='3a546c',brick='b46d53',copper='bc925b',sea='397c83'
+function oval(x,y,z,a,b,d,c,n=7){
+function pt(j,k){let t=j*pi/n*2,u=k*pi/4-pi/2;return [x+a*co(t)*co(u),y+b*si(u),z+d*si(t)*co(u)]}
+for(let j=0;j<n;j++)for(let k=0;k<4;k++){
+let a=pt(j,k),b=pt(j,k+1),c1=pt(j+1,k+1),d=pt(j+1,k)
+if(!k)face(c,a,b,c1);else if(k===3)face(c,a,b,d);else face(c,a,b,c1,d)}}
+function rod(a,b,r,col,n=5){
+let [x,y,z]=b.map((v,i)=>v-a[i]),h=Math.hypot(x,y,z),q=Math.hypot(x,y)||1
+let u=[y/q,-x/q,0],v=[z*x/q/h,z*y/q/h,-q/h]
+function pt(p,j){return p.map((t,i)=>t+r*(co(2*pi*j/n)*u[i]+si(2*pi*j/n)*v[i]))}
+for(let j=0;j<n;j++)face(col,pt(a,j),pt(a,j+1),pt(b,j+1),pt(b,j))}
+function tree(x,z,h){
+h*=1.45
+cone(x+.17,.091,z-.22,.45*h,.45*h,.006,'8fb54e',9)
+cone(x,.093,z,.067,.037,h*.99,'705442',7)
+let shade=['478f16','71ad17','38891e','549b13'][Math.floor(rand()*4)]
+if(rand()<.34){for(let j=0;j<3;j++)cone(x,h*(.35+j*.32),z,h*(.365-.054*j),.009,.73*h,'298462',9)}
+else{
+for(let s of [-1,1])rod([x,.48*h,z],[x+s*.24*h,.95*h,z+.1],.035,'665443')
+oval(x,.99*h,z,.41*h,.58*h,.39*h,shade)
+oval(x-.18*h,1.23*h,z+.06,.29*h,.38*h,.29*h,'80bb27')
+oval(x+.22*h,.91*h,z+.15,.27*h,.34*h,.25*h,shade)}}
+function deck(x,y,z,w,d,c){
+block(x,y,z,w+.13,.12,d+.13,ivory)
+block(x,y+.121,z,w-.12,.03,d-.12,c)}
+function facade(x,z,w,d,n,c,top,mode=0){
+let h=n*1.09+.16
+block(x,.1,z,w,h,d,c)
+for(let a=0;a<n;a++){
+let y=.48+a*1.09
+for(let side of [-1,1]){
+let f=z+side*d/2
+let m=Math.round(w/.8)
+if(mode===1)block(x,y,f,w-.24,.73,.055,glass)
+for(let k=0;k<m;k++){
+let u=x+(k-(m-1)/2)*(w-.22)/m,v=(w-.22)/m
+block(u,y,f,v*(mode===2?.68:.83),.72,.07,glass)
+block(u,y+.32,f,v*(mode===2?.66:.79),.36,.082,a%2?'6596b1':'76a4bd')
+if(mode===1)block(u+v*.5,y-.1,f,.058,.99,.24,ivory)
+else block(u,y-.038,f,v*.84,.043,.17,stone)
+}
+for(let j=0;j<Math.floor(d);j++)block(x+w*side/2,y,z+j-(Math.floor(d)-1)/2,.06,.71,.52,glass)
+}
+if(mode!==2)block(x,y-.16,z,w+.12,.095,d+.12,ivory)
+}
+deck(x,h+.1,z,w,d,top);return h+.25}
+function entry(z,w,c){
+block(0,.12,z,w*.8,1.38,.16,glass)
+for(let t of [-1,0,1])block(t*w*.36,.13,z+.1,.052,1.36,.1,ivory)
+for(let j=0;j<4;j++)block(0,.092,z+.17+j*.25,w+.42,.19-j*.044,.26,stone)
+block(0,1.42,z+.31,w,.109,.88,c)
+block(0,1.15,z+.092,w*.75,.046,.064,stone)
+for(let a of [-1,1]){block(a*.089,.56,z+.147,.025,.34,.047,'c4cdd3')
+block(a*w*.18,.36,z+.082,w*.323,.069,.027,'718e9e')
+block(a*w*.3,1.397,z+.52,.19,.03,.14,'fff0cc')}}
+function ridge(x,y,z,w,d,h,c){
+let a=[x-w/2,y,z+d/2],b=[x+w/2,y,z+d/2],l=[x-w/2,y,z-d/2],r=[x+w/2,y,z-d/2],p=[x-w*.36,y+h,z],q=[x+w*.36,y+h,z]
+face(c,a,b,q,p);face(c,l,p,q,r);face(c,l,a,p);face(c,b,r,q)}
+function panes(x,y,z,w,d,n){
+for(let j=0;j<n;j++){
+block(x+(j-(n-1)/2)*w/n,y,z,w/n-.06,.061,d,slate)
+for(let k of [-1,0,1])block(x+(j-(n-1)/2)*w/n,y+.062,z+k*d/4,w/n-.07,.009,.023,'adc0ce')}}
+function figure(x,y,z,h,c){
+let tone=rand()<.55?'e2a376':'f4c49e',coat=['a24431','1d6592','cf902a','245755','586480','2f4663'][Math.floor(rand()*6)]
+function p(a,b,d){return [x+a*h,y+b*h,z+d*h]}
+function limb(a,b,r,C){rod(p(...a),p(...b),r*h,C,7)}
+for(let s of [-1,1]){
+if(y<1){limb([s*.056,.48,0],[s*.075,.24,.064*s],.052,'324359');limb([s*.075,.24,s*.064],[s*.09,.048,s*.108],.041,'253448')
+oval(...p(s*.09,.036,s*.108+.03),h*.058,h*.038,h*.089,'222c39')}
+limb([s*.12,.73,0],[s*.166,.61,-.06*s],.043,coat)
+limb([s*.166,.61,-.06*s],[s*.165,.456,-.13*s],.035,coat)
+oval(...p(s*.165,.433,-.13*s),h*.035,h*.05,h*.034,tone)}
+cone(x,y+h*.425,z,h*.132,h*.145,h*.313,coat,9)
+oval(...p(0,.727,0),.159*h,.068*h,.092*h,coat)
+cone(x,y+.76*h,z,.045*h,.048*h,.112*h,tone,7)
+oval(...p(0,.892,0),.085*h,.103*h,.089*h,tone,9)
+oval(...p(0,.95,-.019),.095*h,.068*h,.094*h,'302a29')
+for(let s of [-1,1])block(x+s*.036*h,y+.897*h,z+.081*h,h*.015,h*.013,.012,'273646')
+if(h<.7)block(x,y+.46*h,z-.139*h,h*.21,h*.255,h*.105,'bd7336')}
+function vehicle(x,z,bus,c){
+let w=bus?3.75:1.94,d=bus?.95:.79,l=bus?1.29:.72
+block(x,.055,z,w+.12,.01,d+.13,'586672')
+block(x,.166,z,w,.38,d,c)
+block(x-(bus?0:.07),.546,z,bus?w-.06:w*.617,bus?.58:.246,d-.06,'213b50')
+block(x-(bus?0:.07),bus?1.13:.79,z,bus?w:w*.613,.071,d-.04,bus?'faf7e5':c)
+for(let s of [-1,1]){
+let f=z+s*d/2
+for(let k=0;k<(bus?7:2);k++){
+let a=x+(bus?(k-3)*.493:(k-.5)*.56-.07)
+block(a,bus?.649:.571,f-.03*s,bus?.437:.505,bus?.417:.19,.014,'5286a2')
+block(a,bus?.936:.706,f-.022*s,bus?.437:.505,bus?.116:.045,.012,'8eb3c6')}
+if(bus){block(x,.34,f,w,.078,.02,'22476c');block(x-.97,1.212,z,1.09,.13,.62,'ced4d5')
+block(x+1.08,.242,f,.51,.86,.03,'23364b');block(x+1.08,.297,f,.026,.78,.053,c)}
+for(let t of [-1,1]){
+let a=x+t*w*.332,r=bus?.224:.162
+for(let j=0;j<14;j++){
+let P=(k,v)=>[a+v*co(k*pi/7),.056+r+v*si(k*pi/7),f+s*.038]
+face('1c2832',P(j,0),P(j,r),P(j+1,r))
+face('ced8dc',[a,.056+r,f+s*.048],P(j,r*.55),P(j+1,r*.55))}
+block(x+t*w/2,.34,z+s*d*.315,.038,.095,.18,t===1?'fff5bb':'d53c37')}
+}
+block(x+w/2,.22,z,.034,.1,d*.46,'263b49')}
+const sites=[[-23,-.55],[-10.8,-1.7],[-4.8,-11.8],[8.5,-12.1],[21.9,-8],[-5.65,8.6],[9.2,10.05],[2,-1.35],[20.3,3.1]]
+const roads=[-18,16],crossings=[-22.5,-7.5,7.5,22.5]
+block(0,-.48,-1,60,.38,38.3,'d2cebf')
+block(0,-.1,-1,60,.125,38.3,'bbdc79')
+function path(x,z,w,d){block(x,.028,z,w,.023,d,'f5f4e9')}
+for(let z of roads){
+ path(0,z,60,3.36)
+ block(0,.052,z,60,.019,2.13,'818584')
+ for(let x=-29.4;x<30;x+=1.35)block(x,.073,z,.67,.007,.044,ivory)
+ for(let x of crossings)for(let j=-3;j<=3;j++)block(x,.076,z+j*.284,.83,.009,.143,ivory)
+}
+path(0,-6.45,32.8,.95);path(-13.5,4.23,30,1.17)
+path(2,8,1.56,14);path(14.35,0,1.05,30)
+path(-16.65,3.8,.96,21.75);path(-27.98,-1,.9,30)
+path(20.82,-1.94,13,.98);path(24.4,7.22,9.46,.95)
+path(8.2,4.23,12.3,1.17);path(-6.04,14.1,42,.86)
+path(-22.94,-5.4,11,.95);path(-10.36,-11.35,.8,10.9)
+for(let [x,z] of sites)path(x,z+4.5,1.47,3.35)
+path(8.5,-6.7,1.6,2.4);path(-4.8,-6.7,1.6,2.4)
+path(-5.65,4.9,1.75,1.64)
+path(2,3.34,3.1,2.39)
+for(let a of [-1,1])for(let j=0;j<8;j++)tree(10.05+a*2.31,-5.13+j*1.03,.45+.19*rand())
+for(let j=0;j<6;j++)tree(-4.6+j*1.54,3.28,.41+.15*rand())
+for(let k=0;k<19;k++){
+ for(let a of [-1,1])tree(29.1*a,-15.7+k*1.6,.64+.44*rand())
+ if(k<12)tree(15.94+k*1.1,-15.5,.77+rand()*.65)
+}
+for(let k=0;k<12;k++){
+ tree(-27.1+k*.95,-15.79,.58+rand()*.4)
+ tree(-15.75+k*1.04,3.14,.51+rand()*.15)
+}
+for(let a of [-1,1])for(let j=0;j<7;j++)tree(2+a*1.51,5.52+j*1.3,.58+.14*rand())
+function bed(x,z,w,d){
+ block(x,.038,z,w+.24,.092,d+.24,'f9f0ca')
+ block(x,.132,z,w,.012,d,'89ac37')
+ for(let k=0;k<w-.12;k+=.37)for(let j=0;j<d-.1;j+=.36)
+ block(x-w/2+k+.15,.147,z-d/2+j+.15,.21,.092,.22,['ffbf20','e98122','ffe364'][Math.floor(rand()*3)])}
+bed(-10.4,7.78,2.88,3.86);bed(6.98,3.05,4.75,1.1);bed(-21.75,6.12,6.82,1.1)
+path(-20.7,9.83,14.47,.69);path(-21.84,9.47,.65,9.3)
+for(let a of [-1,1]){
+ block(-21.86+a*4.24,.07,8.22,.36,.39,2.22,'5a971d')
+ block(-21.86+a*2.09,.16,10.47,1.2,.18,.37,'a36235')
+ block(-21.86+a*2.09,.34,10.63,1.2,.31,.07,'854a2a')}
+cone(-21.86,.057,9.8,1.55,1.55,.21,ivory,16)
+cone(-21.86,.27,9.8,1.39,1.39,.025,'63bed7',16)
+cone(-21.86,.28,9.8,.29,.13,.85,stone)
+cone(-21.86,1.1,9.8,.27,.58,.14,ivory,12)
+for(let j=0;j<8;j++){
+ let x=co(j*pi/4),z=si(j*pi/4)
+ rod([-21.86+.47*x,1.24,9.8+.47*z],[-21.86+x,.31,9.8+z],.038,'94ddef')}
+for(let k=0;k<14;k++)tree(-26.9+k*1.16,12.86,.61+rand()*.39)
+for(let [j,i] of [2,3,4,0,1,7,8,5,6].entries()){
+;[X,Z]=sites[i];anchors[i]=[X,Z]
+id=-1
+block(0,.04,0,10.86,.04,7.26,'b2d76d')
+block(0,.082,-.21,9.29,.009,5.78,'c2de89')
+block(0,.082,2.48,3.14,.01,2.29,'f4f3ee')
+for(let a of [-1,1]){
+block(a*4.54,.085,0,.49,.01,7.26,'f2f1e6')
+block(0,.085,a*3.47,10.85,.01,.52,'f6f4ed')
+for(let k=0;k<7;k++)block(a*(1.78+k*.343),.105,2.83,.215,.125,.215,k%2?'ffc63d':'f77628')
+for(let z of [-2.8,-1.42,1.5,2.88])tree(4.98*a,z,.72+rand()*.4)
+for(let k=0;k<3;k++)block((2.02+k*.91)*a,.09,3.06,.88,.2,.43,'669f20')
+}
+for(let a of [-1,1]){
+block(a*4.34,.1,3.5,.046,1.83,.046,slate);block(a*4.34,1.91,3.66,.113,.07,.43,slate);block(a*4.34,1.87,3.81,.105,.035,.175,ivory)
+}
+id=i
+let dz=1.5,sy=1.88
+let h=[4,2.4,3.2,4.5,3,3,2.7,4,4][i],u=4.01,v=i===6?1.75:1.02
+face('b1bdbf',[-u,.095,v],[u,.095,v],[u+h*.29,.095,v-h*.21],[u+h*.29,.095,-2.37-h*.21],[-u+h*.29,.095,-2.37-h*.21],[-u,.095,-2.37])
+if(i===0){
+facade(0,-.76,8.56,3.6,3,brick,steel)
+ridge(0,3.69,-.76,8.88,3.95,.91,'7d4734')
+block(0,.14,.94,2.43,3.92,1.21,ivory)
+block(0,.25,1.55,1.83,3.57,.09,glass)
+for(let x of [-.64,-.32,0,.32,.64])block(x,.32,1.62,.049,3.47,.09,stone)
+deck(0,4.06,.94,2.46,1.28,slate)
+block(0,4.22,1.28,.037,1.33,.037,slate);block(.41,5.03,1.28,.78,.49,.035,'bd4549');block(.41,5.03,1.28,.26,.5,.04,glass)
+for(let x of [-3.23,-2.45,2.46,3.23]){figure(x,1.32,1.08,.61,glass);block(x,1.28,1.179,.51,.33,.032,ivory);block(x,1.57,1.18,.62,.058,.09,stone)}
+dz=1.68;entry(dz,2.94,steel)
+}
+if(i===1){
+facade(0,-1.42,7.6,2.4,2,ivory,'9c7141')
+for(let a of [-1,1]){
+facade(a*2.91,.27,2.54,3.15,1,'d6aa72',copper,1)
+ridge(a*2.91,1.5,.27,2.74,3.45,.7,'ad7340')}
+facade(0,-.09,3.08,2.84,2,'f1d1a7',copper,1)
+ridge(0,2.6,-.09,3.3,3,.94,'b77a40')
+dz=1.38;entry(dz,2.63,copper)
+for(let t of [-1,1])figure(t*2.84,.14,2.39,.63,'8a6a52')
+}
+if(i===2){
+block(0,.11,-.44,8.44,2.34,4.35,ivory)
+for(let k=0;k<28;k++){
+let P=(j,z)=>[-4.28*co(j*pi/28),2.46+1.72*si(j*pi/28),z]
+face(k%5===0?'75acb1':'45878e',P(k,1.83),P(k+1,1.83),P(k+1,-2.72),P(k,-2.72))
+for(let z of [1.78,-2.65])face('9ac0ce',[0,2.44,z],P(k+1,z),P(k,z))}
+block(0,.24,1.74,7.94,2.22,.1,glass)
+for(let j=-7;j<=7;j++)block(j*.53,.22,1.81,.083,2.18+1.7*Math.sqrt(1-(j*.53/4.28)**2),.18,ivory)
+dz=1.94;entry(dz,3.07,sea)}
+if(i===3){
+let y=facade(0,-.66,7.92,3.34,4,'deb799','59616a',2)
+for(let a of [-1,1]){
+for(let j=1;j<4;j++){
+block(a*2.61,.32+j*1.09,1.26,2.56,.09,.71,ivory)
+block(a*2.61,.42+j*1.09,1.55,2.56,.31,.08,brick)}
+block(a*1.15,.1,1.11,.32,4.72,.6,brick)
+block(a*2.41,y,-.8,1.54,.25,.95,stone)}
+block(0,.1,1.08,1.96,4.54,.65,slate);dz=1.41;entry(dz,2.58,ivory)}
+if(i===4){
+for(let x of [-2.87,0,2.87]){
+facade(x,-.62,2.8,3.91,2,stone,slate)
+let p=[x-1.42,2.61,1.4],q=[x+1.42,2.61,1.4],t=[x+.94,3.61,1.4]
+face(steel,p,q,t);face(slate,p,t,[x+.94,3.61,-2.65],[x-1.42,2.61,-2.65]);face('9ebdcc',t,q,[x+1.42,2.61,-2.65],[x+.94,3.61,-2.65])
+block(x,.16,1.39,2.38,1.55,.09,'7190a4')
+for(let n=0;n<6;n++)block(x,.39+n*.21,1.45,2.34,.027,.04,stone)}
+entry(dz,2.72,slate)}
+if(i===5){
+facade(0,-1.77,7.98,2,2,stone,'909bac',1)
+for(let a of [-1,1]){
+let y=facade(a*3,.02,2.48,4.37,a<0?3:2,'969ab1','c2c6d2')
+panes(a*3,y,-.55,1.74,2.29,4)}
+facade(0,-.01,3.55,1.51,2,ivory,'66708e',1)
+dz=.82;entry(dz,3,'626989')}
+if(i===6){
+facade(0,-.35,8.34,4.28,2,'c69c73','bac8ce',1)
+panes(0,2.61,-.52,6.87,2.83,9)
+for(let x of [-2.9,0,2.9]){
+block(x,.16,1.87,2.19,1.61,.22,slate)
+block(x,.26,2,1.87,1.22,.12,'8b9da9')
+for(let j=0;j<5;j++)block(x,.44+.21*j,2.08,1.83,.025,.05,stone)}
+block(0,1.78,2.12,8.73,.15,.63,'bd8343')
+dz=2.12;sy=2.21;entry(dz,2.3,slate)}
+if(i===7){
+for(let a of [-1,1]){
+ facade(a*5.41,-.55,2.29,4.99,3,'cca27f','938f89',2)
+ for(let b of [-1,1])block(a*5.41+.91*b,.13,1.98,.23,3.53,.18,'f9e5c4')}
+facade(0,-.96,8.68,3.41,3,'d3ad89','83505a')
+for(let a of [-1,1]){
+ facade(a*3.34,-.15,2.37,4.68,3,'cfa482','999490',2)
+ for(let b of [-1,1])block(a*3.34+b*.98,.1,2.2,.22,3.53,.21,'f7e0bf')
+}
+for(let k=0;k<5;k++)block(0,.096,2.4+.22*k,3.45,.35-.063*k,.25,'e6e0ce')
+block(0,.14,.81,4.21,3.52,.75,glass)
+for(let x of [-1.92,-1.19,-.48,.48,1.19,1.92]){
+cone(x,.21,1.79,.153,.13,3.32,ivory,10);block(x,3.48,1.79,.37,.16,.37,ivory)}
+block(0,3.62,1.45,4.72,.23,1.66,ivory)
+face(ivory,[-2.49,3.86,2.38],[2.49,3.86,2.38],[0,4.89,2.38])
+face('a47a51',[-2,3.96,2.39],[2,3.96,2.39],[0,4.72,2.39])
+for(let a of [-1,1])face('854f55',[0,4.89,2.4],[a*2.49,3.86,2.4],[a*2.49,3.86,.49],[0,4.89,.49])
+for(let j=0;j<4;j++)block(0,.09,1.65+j*.3,5,.28-j*.06,.47,stone)
+dz=1.65;sy=2.56;entry(dz,2.32,ivory)}
+if(i===8){
+facade(-1.6,-.39,5.12,3.8,3,'e5c89e','92a7ad',1)
+facade(2.55,-.76,3.04,3.51,4,sea,'b8ced0',1)
+block(.21,.12,1.58,1.94,3.72,.62,'295872')
+for(let x of [-.5,-.15,.2,.55,.9])block(x,.12,1.94,.07,3.72,.08,'82b8c7')
+panes(-1.5,3.71,-.39,3.91,2.4,6)
+dz=2;entry(dz,2.7,ivory)}
+
+doors[i]=dz;signs.push([i,[X,sy,Z+dz+.66]])
+}
+X=Z=0;id=-1
+X=-16.55;Z=-11.37;id=2
+block(0,.031,0,12.72,.044,7.32,'68ae21')
+for(let k=0;k<12;k++)block(k-5.5,.079,0,1,.008,6.69,k%2?'559d13':'60a719')
+function stripe(x,z,w,d){block(x,.091,z,w,.009,d,'ffffed')}
+stripe(0,0,.053,6.53)
+for(let j=0;j<40;j++)rod([1.12*co(j*pi/20),.104,1.12*si(j*pi/20)],[1.12*co((j+1)*pi/20),.104,1.12*si((j+1)*pi/20)],.021,ivory,4)
+for(let a of [-1,1]){
+ stripe(0,a*3.25,11.75,.05);stripe(a*5.86,0,.05,6.52);stripe(a*4.11,0,.05,3.22)
+ for(let b of [-1,1]){
+ stripe(a*4.99,b*1.6,1.77,.04)
+ block(a*5.86,.09,b*.94,.065,1,.065,ivory)
+ block(a*6.19,.09,b*.94,.044,.65,.044,ivory)}
+ block(a*5.86,1.08,0,.066,.068,1.95,ivory)
+ for(let j=-5;j<=5;j++)rod([a*5.86,1.08,j*.185],[a*6.22,.12,j*.185],.011,ivory,4)
+ for(let j=0;j<6;j++)block(a*(6.22-j*.06),.13+j*.155,0,.022,.018,1.88,ivory)
+}
+X=Z=0;id=-1
+block(21.5,.053,11.08,12.81,.013,6.34,'a6a7a1')
+block(22.5,.058,14.87,2.62,.009,1.55,'a6a7a1')
+for(let a of [-1,1])for(let k=0;k<11;k++)block(15.5+1.2*k,.072,11.08+a*2.13,.041,.006,1.92,ivory)
+for(let [n,k] of [0,2,3,6,9,11,17,18].entries()){
+ X=16.1+(k%10)*1.2;Z=11.08+(k<10?-2.06:2.06)
+ block(0,.142,0,.87,.34,1.86,['f4f4e8','aa5245','728494','304853'][n%4])
+ block(0,.46,.03,.8,.31,1.14,glass);block(0,.77,.04,.83,.056,.96,ivory)}
+X=-25.38;Z=-11;id=2
+block(0,.038,0,4.67,.036,8.33,'c8865e')
+block(0,.075,0,4.12,.009,7.88,'e6b788')
+for(let a of [-1,1]){
+ block(2.01*a,.084,0,.042,.01,7.72,ivory);block(0,.085,3.81*a,4,.012,.044,ivory)
+ block(0,.086,a*3.14,1.48,.01,1.31,'bc7551')
+ block(0,.085,a*3.84,.067,1.56,.07,steel);block(0,1.28,3.64*a,1.02,.59,.057,ivory)
+ block(0,1.34,3.55*a,.47,.25,.036,brick)
+ for(let j=0;j<12;j++)rod([.216*co(j*pi/6),1.36,3.26*a+.216*si(j*pi/6)],[.216*co((j+1)*pi/6),1.36,3.26*a+.216*si((j+1)*pi/6)],.025,'b64420')}
+block(0,.087,0,4,.01,.041,ivory)
+for(let j=0;j<24;j++)rod([.77*co(j*pi/12),.1,.77*si(j*pi/12)],[.77*co((j+1)*pi/12),.1,.77*si((j+1)*pi/12)],.019,ivory)
+X=Z=0;id=-1
+const outside=faces.length
+X=Z=0;id=-1
+for(let k=0;k<64;k++){
+let a=pi*k/32,b=pi*(k+1)/32
+let ridgePt=(angle,r,h)=>[r*si(angle),h,r*co(angle)]
+for(let m=0;m<2;m++){
+let r=58-m*17,top=t=>5.4+1.47*si(7*t)+.83*si(19*t)+1.19*co(3*t)-m*2.9
+face(m?'8facad':'afc6d3',ridgePt(a,r,-1),ridgePt(a,r,top(a)),ridgePt(b,r,top(b)),ridgePt(b,r,-1))}
+if(k%2===0)tree(27*si(a),27*co(a),1.6+rand()*1.52)}
+let inside=false,room=[],simTime=1.4,cacheKey='',still,stillZ,stillIds
+let paused=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+function mesh(build){
+ const keep=faces,keepId=id,saved=seed;faces=[];id=-1
+ build();const result=faces;faces=keep;seed=saved;id=keepId;return result
+}
+const cars=['f5b324','f5f8fa','2679ac','b33b34','138990','bbc8ce'].map((c,k)=>mesh(()=>vehicle(0,0,k===0||k===4,c)))
+function human(h,shirt,phase,adult){
+const swing=si(phase),lift=Math.abs(swing)*.018,skin='e7ac82',hair=adult?'352b2b':'36282a'
+function p(x,y,z){return [h*x,h*y,h*z]}
+function tube(a,b,r,c){rod(p(...a),p(...b),r*h,c,5)}
+function shape(x,y,z,a,b,d,c){oval(...p(x,y,z),a*h,b*h,d*h,c,6)}
+for(let s of [-1,1]){
+ let step=s*swing,up=Math.max(0,s*co(phase))*.073
+ let foot=[s*.069,.054+up,.195*step],knee=[s*.063,.246+up*.45,.098*step+.058]
+ tube([s*.058,.455+lift,0],knee,.051,'263e57');tube(knee,foot,.043,'304b67')
+ shape(foot[0],.041+up,foot[2]+.027,.057,.041,.095,'202d3b')
+ let elbow=[s*.153,.588+lift,-.105*step-.035]
+ tube([s*.118,.726+lift,0],elbow,.042,shirt)
+ tube(elbow,[s*.142,.455+lift,-.174*step+.064],.035,shirt)
+ shape(s*.142,.432+lift,-.174*step+.068,.037,.046,.036,skin)
+}
+cone(0,h*(.412+lift),0,h*.127,h*.15,h*.319,shirt,8)
+shape(0,.72+lift,0,.155,.065,.111,shirt)
+cone(0,h*(.758+lift),0,h*.045,h*.042,.074*h,skin,6)
+shape(0,.883+lift,0,.099,.11,.098,skin)
+shape(0,.946+lift,-.017,.108,.066,.104,hair)
+for(let s of [-1,1])block(s*.038*h,h*(.883+lift),.09*h,.016*h,.021*h,.013*h,hair)
+if(!adult)block(0,h*(.45+lift),-.137*h,h*.215,h*.258,h*.107,'c47b38')
+else{block(0,h*(.572+lift),.135*h,h*.055,h*.085,.01,'f6f9ff');block(0,h*(.657+lift),.136*h,h*.011,h*.095,.01,'395678')}
+}
+const uniforms=['136694','d2892d','a74641','327064','304965','536d97']
+const people=uniforms.map((c,i)=>Array.from({length:16},(_,k)=>mesh(()=>human(i>3?.99:.68,c,pi*k/8,i>3))))
+function actor(list,model,x,z,rot,base=.085){
+ const C=co(rot),S=si(rot)
+ for(let f of model){
+ let v=f[3].map(([a,b,c])=>[x+a*C+c*S,base+b,z+c*C-a*S])
+ if(!street&&v.some(p=>Math.abs(p[0])>29.98))continue
+ list.push([-1,f[1],0,v])
+ }}
+function walk(list,k,x,z,r,t,base=.085){
+ const frame=Math.floor(t*16*(k<4?1.42:1.06))%16
+ actor(list,people[k][frame],x,z,r,base)}
+function flow(sec){
+ const round=Math.floor(sec/12),p=sec-round*12
+ const drive=p<=4?0:(1-co((p-4)*pi/8))*.5
+ return [round,p,drive]}
+function outdoor(t){
+let list=[]
+for(let row=0;row<2;row++){
+ let z=roads[row], [n,p,d]=flow(t+[3,7,0][row])
+ for(let s of [-1,1])for(let k=0;k<3;k++){
+ let x=s*((((n+d)*15+k*15+2.75+30)%60)-30)
+ let type=(row*2+k+(s<0?3:0))%6
+ if(street&&Math.abs(pz-z-s*.507)<.54&&Math.abs(px-x)<(type===0||type===4?2.04:1.06))continue
+ actor(list,cars[type],x,z+s*.507,s===1?0:pi,0)}
+ for(let l=0;l<4;l++){
+ let x=crossings[l],from=(n+l+row)%2?1:-1,dir=l%2?1:-1
+ let xx=x,zz=z+1.34*from,rot=from>0?pi:0
+ if(p<=4)zz-=from*2.68*clamp((p-.25)/3.5,0,1)
+ else{
+ zz=z-1.34*from
+ xx+=dir*(4-Math.abs(p-8))*.72
+ rot=(p<8?1:-1)*dir*pi/2}
+ walk(list,(row+l*4)%6,xx,zz,rot,t,.074)
+ }}
+for(let a of [-1,1])walk(list,a===1?2:0,-16.55+a*2.72+.35*si(2*t),-11.37+.83*si(t*1.4),-a*pi/2,t,.115)
+actor(list,football,-16.55+2.42*si(t*1.52),-11.37+.83*si(t*1.4),t,.273)
+for(let k=0;k<4;k++){
+ let p=t*.33+k*1.58
+ walk(list,k+1,-9+8*si(p),4.23+(k%2?-.25:.25),co(p)>0?pi/2:-pi/2,t+k,.06)}
+for(let a of [-1,1])walk(list,a>0?0:2,-25.38+a*.58,-11+1.88*si(t*1.2+a),co(t*1.2+a)>0?0:pi,t,.1)
+actor(list,basket,-24.55,-11+1.88*si(t*1.2+1),t,.245+.37*Math.abs(si(t*5)))
+return list}
+const names=['Хичээлийн танхим','Тоглоомын өрөө','Спорт заал','Дотуур байрны өрөө','Дадлагын танхим','Уншлагын танхим','Технологийн танхим','Лекцийн танхим','Боловсрол - ажлын өрөө']
+function interior(i){
+let accent=['336791','de9340','15867a','ac6e52','4e6a84','736488','197f9b','963d53','24627a'][i]
+let timber='c89865',light='ebcf9c',wall='f9f5ec',ink='223b50'
+let gym=i===2
+block(0,-.12,0,11,.12,11,'e5c598')
+for(let z=-5;z<=5;z+=.52)block(0,.002,z,10.3,.003,.013,'cfaa7b')
+block(0,0,-5,10.4,3.5,.15,wall);block(0,0,5,10.4,3.5,.15,wall)
+for(let s of [-1,1]){
+ block(s*5,0,0,.15,3.5,10,wall)
+ block(s*4.9,.01,0,.08,.21,10,accent)
+ block(0,.01,s*4.89,10,.21,.08,accent)
+ for(let z of [-3,-.6,1.8,4]){
+ block(s*4.88,.68,z,.1,1.99,1.88,'a3d8f3')
+ block(s*4.82,.71,z,.07,.4,1.84,'8ab792')
+ for(let dz of [-.94,0,.94])block(s*4.79,.68,z+dz,.083,2,.063,ivory)
+ block(s*4.78,.64,z,.22,.08,2,stone)
+ block(s*4.8,2.05,z,.075,.062,1.9,ivory)}}
+block(0,3.5,0,10.25,.14,10.25,'f3f6f8')
+for(let x of [-3,0,3])for(let z of [-3,0,3])block(x,3.456,z,1.48,.054,.46,'ffffff')
+block(0,.02,4.85,1.49,2.19,.12,timber)
+for(let x of [-.37,.37])block(x,1.12,4.76,.59,.91,.06,glass)
+block(0,2.27,4.8,.65,.2,.09,'168269')
+function shelf(x,z){
+ block(x,0,z,1.53,1.75,.48,timber)
+ for(let j=0;j<4;j++){
+ block(x,.09+j*.409,z+.26,1.41,.356,.065,'855f45')
+ for(let n=0;n<13;n++)block(x-.63+n*.102,.09+j*.409,z+.319,.084,.2+rand()*.144,.125,[accent,ivory,sea,copper,brick][n%5])}}
+function table(x,z,w,h,tech=false){
+ block(x,h,z,w,.065,.65,light)
+ for(let a of [-1,1])for(let b of [-1,1])block(x+a*(w/2-.074),0,z+b*.258,.06,h,.06,slate)
+ if(tech){
+ block(x,h+.06,z,.11,.29,.1,slate);block(x,h+.218,z,.672,.442,.061,ink);block(x,h+.251,z+.032,.61,.366,.009,'5f9fc4')
+ block(x,h+.073,z+.195,.46,.014,.13,'496375')}
+ else {block(x-.13,h+.07,z,.34,.021,.24,ivory);block(x+.17,h+.08,z,.25,.033,.24,accent)}}
+if(gym){
+ for(let a of [-1,1]){
+ block(a*1.71,.018,-2.83,.038,.007,2.31,ivory)
+ block(a*1.71,.018,2.83,.038,.007,2.31,ivory)
+ block(0,.018,a*1.69,3.46,.007,.036,ivory)
+ for(let k=0;k<5;k++)block(a*(2.33+.34*k),1.86,-4.82,.215,.77,.055,k%2?'efb636':'297d92')}
+ 
+ for(let s of [-1,1]){
+ block(4*s,.013,0,.046,.009,8,ivory);block(0,.013,4*s,8,.009,.046,ivory)}
+ block(0,.013,0,8,.009,.05,ivory)
+ for(let k=0;k<32;k++)rod([1.24*co(k*pi/16),.026,1.24*si(k*pi/16)],[1.24*co((k+1)*pi/16),.026,1.24*si((k+1)*pi/16)],.017,ivory)
+ block(0,1.81,-4.75,1.84,1.13,.08,ivory);block(0,1.96,-4.68,.78,.52,.05,brick);block(0,1.99,-4.63,.68,.41,.06,ivory)
+ for(let k=0;k<12;k++)rod([.29*co(k*pi/6),1.95,-4.3+.29*si(k*pi/6)],[.19*co(k*pi/6+.45),1.57,-4.3+.19*si(k*pi/6+.45)],.011,ivory);for(let k=0;k<16;k++)rod([.29*co(k*pi/8),1.95,-4.3+.29*si(k*pi/8)],[.29*co((k+1)*pi/8),1.95,-4.3+.29*si((k+1)*pi/8)],.022,'df7136')
+ for(let x of [-3.65,3.65])block(x,.01,-4.79,2.2,1.18,.18,accent)
+}else{
+ shelf(-3.66,-4.5);shelf(3.66,-4.5)
+ block(0,1.08,-4.84,4.88,1.62,.12,timber)
+ block(0,1.143,-4.76,4.74,1.49,.08,i===0||i===7?'20605b':accent)
+ for(let k=0;k<5;k++)block(-1.06,2.28-k*.18,-4.7,1.78-k*.14,.034,.015,'e9ebcd')
+ for(let j=0;j<5;j++)block(.58+j*.29,1.43,-4.7,.162,.27+j*.154,.029,j%2?'ffce76':'bcdee7')
+ if(i===1){
+ for(let q of [-1,1]){
+ block(q*3.76,.03,-1,1.17,.39,1.31,'edb753')
+ for(let j=0;j<7;j++)oval(q*3.76+.32*co(j),.455+.10*si(j*2),-1+.36*si(j),.17,.17,.17,[brick,sea,'fff2b0'][j%3])}
+ for(let x of [-2,0,2])for(let z of [-2,0]){block(x,.01,z,1.93,.025,1.92,[accent,'65a4a4','eec968','ab6556'][Math.abs(x+z/2)])
+ for(let k=0;k<3;k++)block(x+.3,.04+k*.18,z-.43,.25,.18,.25,[sea,brick,light][k])}}
+ else if(i===3){for(let x of [-3.3,3.3])for(let z of [-2,.8]){block(x,0,z,2.36,.26,1.06,timber);block(x,.26,z,2.32,.165,1.04,ivory);block(x,.42,z,1.4,.07,1.06,accent);block(x+Math.sign(x)*.85,.43,z,.45,.105,.78,whiteRoom())}}
+ else if(i===8){for(let a of [-1,1])for(let j=0;j<3;j++){
+ block(a*3.12,.36+j*.13,-2,.99,.12,.77,stone);block(a*3.12,.41+j*.13,-1.61,.27,.029,.04,slate)}
+ table(0,-2.2,5,.65,false);for(let x of [-1.46,1.46]){
+ block(x,.695,-2.24,.6,.039,.19,slate);block(x,.7,-2.24,.05,.34,.054,slate)
+ block(x,.89,-2.24,.81,.445,.075,ink);block(x,.757,-2.39,.5,.017,.16,stone)}block(0,.03,-1.92,4.85,.55,.07,accent);for(let x of [-3,3])table(x,0,1.6,.56,true)}
+ else{
+ for(let x of [-2.47,2.47])for(let z of [-2.25,-.37,1.38]){
+ table(x,z,2.02,i===0?.425:.52,i===4||i===6||i===7)
+ for(let u of [-.52,.52]){block(x+u,.24,z+.55,.41,.064,.43,accent);block(x+u,.24,z+.76,.41,.36,.048,accent)
+ for(let p of [-.14,.14])block(x+u+p,0,z+.56,.046,.25,.28,slate)}}
+ table(.24,-3.81,2.12,.57,false)}
+}
+function whiteRoom(){return ivory}
+for(let s of [-1,1]){
+ cone(4.23*s,.01,3.95,.193,.278,.45,ivory)
+ for(let k=0;k<5;k++)oval(4.23*s+.15*co(k),.56+.12*k,3.95+.15*si(k),.16,.34,.175,'478562')}
+}
+const football=mesh(()=>{oval(0,0,0,.153,.153,.153,ivory);for(let a of [-1,1])for(let b of [-1,1])oval(.099*a,.1*b,0,.052,.047,.07,slate,5)})
+const toys=['f8ba39','d85848','429fb4','70b059'].map(c=>mesh(()=>block(0,0,0,.19,.17,.19,c)))
+const sheets=mesh(()=>{block(0,0,0,.39,.025,.29,ivory);block(0,.026,0,.019,.006,.29,slate)})
+function indoorPeople(t){
+ let out=[],k=stop
+ function pose(x,z,turn,h,c,task,phase,seat=0){
+ let a=si(phase),b=co(phase),skin='edad7c',pants='304761',shirt=uniforms[c],hip=seat||.44*h,shoulder=hip+.307*h
+ let m=mesh(()=>{
+ function seg(x,y,z,u,v,w,r,color){rod([x,y,z],[u,v,w],r*h,color,6)}
+ if(seat>.2){block(0,seat-.085,-.02,.43,.065,.42,sea);block(0,.01,0,.074,seat-.085,.074,slate)}
+ cone(0,hip,0,h*.129,h*.164,.31*h,shirt,8)
+ oval(0,shoulder,0,.163*h,.064*h,.116*h,shirt)
+ let head=shoulder+.146*h+.012*a
+ oval(0,head,.033*h,.108*h,.122*h,.111*h,skin)
+ oval(0,head+.071*h,.005,.112*h,.078*h,.118*h,'372723')
+ for(let q of [-1,1]){
+ block(q*.043*h,head,.14*h,.019*h,.021*h,.012*h,'322623')
+ let knee=seat?.218*h:.02*h
+ seg(.07*h*q,hip,0,.078*h*q,hip-(seat?.02:.21)*h,knee,.057,pants)
+ seg(.078*h*q,hip-(seat?.02:.21)*h,knee,.08*h*q,.058,knee+.04,.047,pants)
+ oval(.08*h*q,.048,knee+.07,.066*h,.041,.093*h,slate,5)
+ let up=-.119,reach=.29,side=.131
+ if(task==='type'){up=-.128+.026*si(phase*4+q);reach=.35+.02*q*a}
+ if(task==='read'){up=-.04+.033*a;reach=.268;side=.178}
+ if(task==='raise'&&q>0){up=.245+.064*a;reach=.139;side=.207}
+ if(task==='play'){up=-.198+.18*(a+1)/2;reach=.32+.08*b}
+ if(task==='teach'&&q<0){up=.092+.16*a;side=.386;reach=.12}
+ if(task==='lift'){up=.156+.09*b;reach=.3}
+ if(task==='tool'){up=-.124+.087*si(phase*2+q);reach=.298}
+ let y=shoulder+up*h
+ seg(.124*h*q,shoulder,0,.19*h*q,shoulder+h*(up*.52-.076),reach*h*.42,.041,shirt)
+ seg(.19*h*q,shoulder+h*(up*.52-.076),reach*h*.42,q*h*side,y,reach*h,.036,skin)
+ oval(q*h*side,y,reach*h,.043*h,.044*h,.045*h,skin,5)}
+ if(task==='read'){block(0,shoulder+h*(-.04+.033*a),.279*h,.36*h,.034,.21*h,ivory);block(0,shoulder+h*(-.04+.033*a)-.018,.28*h,.37*h,.018,.216*h,brick)}
+ })
+ actor(out,m,x,z,turn,.012)}
+ if(k===2){
+ let u=t%4,run=clamp(u/1.4,0,1),shot=clamp((u-1.4)/1.5,0,1)
+ if(u<1.4)walk(out,0,-.24,-.24-1.54*run,pi,t,.025)
+ else pose(-.24,-1.78,pi,.85,0,'lift',t*4)
+ let y=u<1.4?.165+.48*Math.abs(si(2*pi*u/1.4+pi/2)):.69+1.24*shot+5.15*shot*(1-shot)
+ if(u>2.9)y=Math.max(.166,1.93-3.7*(u-2.9)**2)
+ actor(out,basket,0,-.49-1.54*run-2.27*shot,0,y)
+ walk(out,2,1.08+.36*si(t*2),-2.16+1.4*co(t*1.45),si(t*1.45)>0?pi:0,t*1.3,.023)
+ for(let a of [-1,1])walk(out,a===1?1:3,-2.38+.34*si(2*t),-1.49+a*1.61,a===1?pi:0,t,.021)
+ actor(out,football,-2.38+.34*si(2*t),-1.49+1.32*si(t*2.4),t*4,.184)
+ pose(2.46,-3.27,-.62,1.08,4,'teach',t*2)
+ }else if(k===1){
+ for(let j=0;j<4;j++){
+ let x=j%2?1.27:-1.27,z=j<2?-.22:-2.1,p=t*2.2+j*1.65
+ pose(x,z,0,.62,j,'play',p,.145)
+ actor(out,toys[j],x+.047*co(p),z+.24+.055*co(p),p*.1,.145+.065*(1+si(p)))
+ for(let l=0;l<3;l++)actor(out,toys[(l+j)%4],x+.39,z+.27,0,.05+l*.17)}
+ actor(out,football,.16*si(t*2),-.65+.69*si(t*1.9),t,.2)
+ pose(0,-1.88,0,.69,2,'play',t*2,.15)
+ walk(out,5,1.95*si(t*.59),-3.49,co(t*.59)>0?pi/2:-pi/2,t,.018)
+ }else if(k===8){
+ for(let x of [-3,3]){pose(x,.45,pi,1.04,x<0?4:5,'type',t*3+x,.447)}
+ for(let x of [-1.46,1.46]){pose(x,-2.66,0,1.04,x<0?5:4,'type',t*4+x,.52)}
+ walk(out,4,1.92*si(t*.56),-.83,co(t*.56)>0?pi/2:-pi/2,t,.014)
+ actor(out,sheets,1.92*si(t*.56),-.68,.3,.62+.018*si(t*6))
+ }else if(k===3){
+ for(let a of [-1,1]){
+ pose(a*2.45,-1.75,0,.81,a<0?1:3,'read',t*2+a,.42)
+ pose(a*2.42,.9,-a*pi/2,.77,a<0?0:2,'play',t*1.72,.42)}
+ walk(out,1,1.25,-1.45+1.66*si(t*.65),co(t*.65)>0?0:pi,t,.014)
+ pose(-1.62,-3.8,.43,1,5,'teach',t)
+ }else{
+ for(let a of [-1,1])for(let j=0;j<3;j++){
+ let x=a*1.95,z=[-2.25,-.37,1.38][j],ph=t*(k===4?4:2)+j+a
+ if(k===4){
+ pose(x,z+.43,pi,.985,(j+2+a)%4,'tool',ph)
+ actor(out,toys[2],x,z+.12,ph*.4,.598+.053*Math.abs(si(ph)))}
+ else if(k===6){
+ pose(x,z+.43,pi,1.02,4+j%2,'type',ph,.394)
+ actor(out,toys[3],x+a*.84,z,ph,.59)}
+ else pose(x,z+.45,pi,k===7?1:.82,(j+2+a)%4,k===5?'read':k===0?(a<0&&j===1?'raise':'read'):j===0?'raise':'type',ph,k===0?.305:.37)}
+ if(k===0)pose(-1.05,-3.94,0,1.16,4,'teach',t*1.4)
+ if(k===4)pose(.35,-3.28,.24,1.07,5,'tool',t*3)
+ if(k===5)walk(out,2,.53*si(t),-.55+1.92*si(t*.63),co(t*.63)>0?0:pi,t,.015)
+ if(k===6)pose(.74,-3.14,.45,1.02,4,'lift',t*1.35)
+ if(k===7){pose(-1.04,-3.92,0,1.18,5,'teach',t*2.57);walk(out,4,.85,.4+1.89*si(t*.55),co(t*.55)>0?0:pi,t,.013)}
+ }
+ return out}
+const basket=mesh(()=>oval(0,0,0,.16,.16,.16,'e37132',10))
+function enterRoom(i){halt();
+if(i<0||i>8)return
+lock(-1,0);inside=true;street=true;stop=i
+room=mesh(()=>interior(i));px=0;pz=3.97;yaw=0;pitch=-.045;lens=[.98,1.16,1.13,.98,.99,.99,.98,.96,.94][i];updateMap();draw()}
+function exitRoom(){visit(stop)}
+function changeRoom(d){let k=route.indexOf(stop);enterRoom(route[(k+d+9)%9])}
+
+let active=-1
+function illuminate(i){
+const next=i>=0&&i<9?i:-1
+if(active!==next){active=next;draw()}
+}
+function fadeColor(col,amount){
+const r=col&255,g=col>>>8&255,b=col>>>16&255
+const l=.24*r+.61*g+.15*b
+const mix=(v,t)=>Math.round(v*(1-amount)+(.37*l+.63*t)*amount)
+return 0xff000000|mix(b,252)<<16|mix(g,242)<<8|mix(r,230)
+}
+for(const f of faces)f[2]=fadeColor(f[1],f[0]<0?.67:.88)
+let W,H,img,pixels,depth,ids,angle,tilt,zoom,ox,oz,selected=-1,pin=-1,frame=0,scale
+
+let street=false,px=-13.6,pz=15.65,yaw=.14,pitch=.22,lens=1,stop=0
+const route=[0,5,1,7,6,3,4,2,8],mini=$('#mini'),marker=$('#peg'),stage=$('section')
+function updateMap(){
+stage.classList.toggle('inside',inside)
+$('#goIn').hidden=!inside
+for(let i=0;i<9;i++){let cell=$('#mc'+i);if(cell)cell.style.fill=street&&i===stop?'#9b3024':''}
+marker.style.left=((px+30)/60*100)+'%';marker.style.top=(Math.max(1,(pz+20)/38*100))+'%'
+marker.style.setProperty('--heading',yaw+'rad')
+$('#loc').textContent=inside?names[stop]:stop<0?'Гудамж':stop===7?'Их, дээд сургууль':stop===5?'Бага сургуулийн цогцолбор':data[stop][0]
+$('#walk').textContent=street?'Хотхон':'Гудамжны харагдац'
+stage.classList.toggle('street',street)
+}
+function visit(i){halt();
+inside=false;room=[];
+lock(-1,0);street=true;stop=i
+let [x,z]=anchors[i];px=x;pz=z+6.27;yaw=0;pitch=[.205,.13,.195,.21,.156,.155,.115,.245,.245][i];lens=.736;updateMap();draw()}
+function travel(d){halt();if(inside)return changeRoom(d);
+let k=route.indexOf(stop);visit(route[(k<0?0:k+d+9)%9])}
+let approach=null,held=null
+function halt(){approach=held=null}
+function moveTo(x,z){
+ let xx=clamp(x,-29,29),zz=clamp(z,-19.55,17.6),idx=-1
+ for(let i=0;i<9;i++){
+  let [a,b]=anchors[i],dx=xx-a,dz=zz-b
+  if(Math.abs(dx)>(i===7?6.68:5.57)||dz<=-3.6||dz>6.39)continue
+  if(dz>0&&Math.abs(dx)<2.6){
+   idx=i
+   if(dz<=doors[i]+.55&&Math.abs(dx)<.91&&pz>=b+doors[i]&&zz<pz&&street)return enterRoom(i)
+   zz=Math.max(zz,b+doors[i]+.57)
+   if(zz<b+3.55)xx=a+clamp(dx,-1.35,1.35)
+  }else if(dz>2.65)zz=b+3.6
+  else if(dz< -2.7)zz=b-3.6
+  else xx=a+Math.sign(dx)*(i===7?6.69:5.58)
+ }
+ px=xx;pz=zz;street=true;stop=idx;lock(-1,0);updateMap();draw()
+}
+function doorTap(e){
+ if(!street||inside)return false
+ let u=(e.offsetX/cv.clientWidth-.5)*W,v=(.5-e.offsetY/cv.clientHeight)*H
+ let f=Math.min(W*.6,H*.96)*lens,q=f*co(pitch)-v*si(pitch)
+ let dz=q*co(yaw)-u*si(yaw)
+ if(dz<=0)return false
+ for(let i=0;i<9;i++){
+  let [x,z]=anchors[i],gap=pz-z-doors[i]
+  if(gap<=0||gap>5.9||Math.abs(x-px)>3.4)continue
+  let t=gap/dz,dx=px+t*(u*co(yaw)+q*si(yaw))-x,y=.91+t*(f*si(pitch)+v*co(pitch))
+  if(Math.abs(dx)>1.06||y>1.53||y<-.28)continue
+  lock(-1,0);held=null
+  if(paused)enterRoom(i)
+  else approach={i,x:px,z:pz,a:yaw,p:pitch,start:performance.now(),duration:Math.max(280,gap*225)}
+  return true
+ }
+ return false
+}
+function advance(now){
+ if(!street||document.hidden||modal.open||!visible){halt();return}
+ if(held&&now>=held.next){held.next=now+90;step(held.d)}
+ if(!approach)return
+ let {i,x,z,a,p,start,duration}=approach,[tx,tz]=anchors[i],r=clamp((now-start)/duration,0,1)
+ if(r>=1)return enterRoom(i)
+ motion();px=x+(tx-x)*r;pz=z+(tz+doors[i]+.42-z)*r
+ yaw=Math.atan2(si(a),co(a))*(1-r);pitch=p*(1-r);stop=i;updateMap();draw()
+}
+function bindStep(id,d){
+ let b=$(id)
+ b.onpointerdown=e=>{if(e.button!==0)return;b.setPointerCapture(e.pointerId);halt();held={d:d*.33,next:performance.now()+300};step(d*.56)}
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{held=null}
+ b.onclick=e=>{if(!e||!e.detail)step(d*.56)}
+}
+bindStep('#forward',1);bindStep('#backstep',-1)
+window.addEventListener('blur',halt)
+function step(d){motion();if(!inside&&stop>=0&&d>0&&pz-anchors[stop][1]<5.8)pitch*=.65;if(inside){
+let x=px+d*si(yaw),z=pz-d*co(yaw)
+if(z>4.45&&Math.abs(x)<1)return exitRoom()
+px=clamp(x,-1.22,1.22);pz=clamp(z,-2.56,4.42);draw();return}
+moveTo(px+d*si(yaw),pz-d*co(yaw))}
+function ground(rebuild){
+let C=co(yaw),S=si(yaw),V=co(pitch),T=si(pitch),f=Math.min(W*.6,H*.96)*lens
+let ratio=W/cv.clientWidth
+function world([x,y,z]){x-=px;z-=pz;y-=.91;let q=S*x-C*z;return [x*C+z*S,y*V-q*T,q*V+y*T]}
+function project([x,y,z]){return [W/2+x*f/z,H*.5-y*f/z,100/z]}
+if(rebuild){
+let hz=H*.5+f*T/V
+for(let j=0;j<H;j++){
+let k=clamp(j/Math.max(1,hz),0,1)
+pixels.fill(j>hz?0xffb1c7ae:(0xff000000|((225+28*k)<<16)|((193+53*k)<<8)|(140+96*k)),j*W,(j+1)*W)}
+}
+function raster(set){
+for(let [i,col,hi,vs] of set){
+let v=vs.map(world)
+if(v.every(a=>a[2]<.09)||v.every(a=>a[0]*f>W*.5*a[2])||v.every(a=>a[0]*f< -W*.5*a[2]))continue
+if(v.some(a=>a[2]<.09)){
+let clip=[],a=v[v.length-1];for(let b of v){
+if((a[2]<.09)!==(b[2]<.09)){let k=(.09-a[2])/(b[2]-a[2]);clip.push([a[0]+k*(b[0]-a[0]),a[1]+k*(b[1]-a[1]),.09])}
+if(b[2]>=.09)clip.push(b);a=b}v=clip}
+let p=v.map(project)
+for(let j=2;j<p.length;j++)tri(p[0],p[j-1],p[j],i,col)}
+}
+if(rebuild){raster(inside?room:faces);saveScene()}
+raster(inside?indoorPeople(simTime):outdoor(simTime))
+ctx.putImageData(img,0,0)
+if(inside)return
+for(let [i,pos] of signs){
+let v=world(pos);if(v[2]<.4||v[2]>14||pos[2]>pz+.1)continue
+let [x,y,d]=project(v)
+if(x<0||x>=W||y<0||y>=H||depth[Math.floor(y)*W+Math.floor(x)]>d*1.12)continue
+let name=i===7?'Их, дээд сургууль':data[i][0],font=clamp(.148*f/v[2],10*ratio,22*ratio)
+ctx.save();ctx.font='bold '+font+'px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+let w=ctx.measureText(name).width+font*1.25,h=font*1.73
+ctx.fillStyle='#113656';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.fillStyle='white';ctx.fillText(name,x,y);ctx.restore()
+for(let j=Math.max(0,Math.floor(y-h/2));j<Math.min(H,y+h/2);j++)ids.fill(i,j*W+Math.max(0,Math.floor(x-w/2)),j*W+Math.min(W,Math.ceil(x+w/2)))}
+}
+
+function reset(){halt();inside=false;room=[];street=false;updateMap();stopHover();angle=cv.clientWidth<560?1.39:.48;tilt=cv.clientWidth<560?.82:.59;zoom=1;ox=oz=0;pin=-1;show(-1);draw()}
+let fast=false,qualityTimer
+function motion(){
+clearTimeout(qualityTimer)
+if(!fast){fast=true;resize()}
+qualityTimer=setTimeout(()=>{fast=false;resize()},160)}
+function resize(){
+if(!cv.clientWidth||!cv.clientHeight)return;let k=fast?Math.min(1,850/cv.clientWidth):Math.min(2,1780/cv.clientWidth,Math.sqrt(1600000/(cv.clientWidth*cv.clientHeight)));cacheKey='';W=cv.width=Math.round(cv.clientWidth*k);H=cv.height=Math.round(cv.clientHeight*k);img=ctx.createImageData(W,H);pixels=new Uint32Array(img.data.buffer);depth=new Float32Array(W*H);ids=new Int8Array(W*H);draw()}
+function draw(){if(!frame)frame=requestAnimationFrame(render)}
+function saveScene(){
+ if(!still||still.length!==pixels.length){still=new Uint32Array(pixels.length);stillZ=new Float32Array(depth.length);stillIds=new Int8Array(ids.length)}
+ still.set(pixels);stillZ.set(depth);stillIds.set(ids)
+}
+function render(){
+frame=0
+if(!W||!H)return
+let signature=[inside,street,stop,angle,tilt,zoom,ox,oz,active,px,pz,pitch,yaw,lens,W,H].join('/')
+let rebuild=cacheKey!==signature
+if(rebuild){depth.fill(-100);pixels.fill(0);ids.fill(-1);cacheKey=signature}
+else{pixels.set(still);depth.set(stillZ);ids.set(stillIds)}
+if(street)return ground(rebuild)
+let C=co(angle),S=si(angle),T=si(tilt),U=co(tilt)
+scale=zoom*Math.min(W/(Math.abs(C)*(cv.clientWidth<560?60:54)+Math.abs(S)*(cv.clientWidth<560?38:31)),(H-8*W/cv.clientWidth)/((Math.abs(S)*55+Math.abs(C)*32)*T+4*U))
+let centerY=.515
+if(cv.clientWidth>=915&&cv.clientHeight>=564&&zoom===1)centerY=clamp(1-202/cv.clientHeight-scale*(11.95*si(tilt)+1.55*co(tilt))/H,.405,.49)
+function point([x,y,z]){x-=ox;z-=oz;let q=z*C-x*S;return [W*.5+scale*(x*C+z*S),H*centerY+scale*(q*T-(y-1.55)*U),q*U+y*T]}
+function paint(set,len){for(let nf=0;nf<len;nf++){let [i,col,hi,verts]=set[nf]
+let a=point(verts[0]),b=point(verts[1])
+for(let k=2;k<verts.length;k++){
+let c=point(verts[k]);tri(a,b,c,i,active>=0&&i!==active?hi:col);b=c}}
+}
+if(rebuild){paint(faces,outside);saveScene()}
+let elements=outdoor(simTime);paint(elements,elements.length)
+ctx.putImageData(img,0,0)
+let ratio=W/cv.clientWidth
+let marks=['school','sun','ball','home','tools','book','screen','hall','case']
+function badge(i,x,y,r){
+ ctx.save();ctx.translate(x,y);ctx.scale(r/16,r/16)
+ ctx.fillStyle=active>=0&&active!==i?'#afaba4':i===active?'#941c12':'#c02d20'
+ ctx.beginPath();ctx.arc(0,0,16,0,pi*2);ctx.fill()
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.55;ctx.lineJoin='round';ctx.lineCap='round'
+ function line(...a){ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)ctx.lineTo(a[j],a[j+1]);ctx.stroke()}
+ function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,pi*2);ctx.stroke()}
+ function rect(x,y,w,h){ctx.strokeRect(x,y,w,h)}
+ if(i===0){line(-11,-3,0,-10,11,-3);rect(-8,-3,16,11);rect(-2,2,4,6);circle(0,-3,2);for(let s of [-5,5])line(s,1,s,4)}
+ if(i===1){circle(0,0,5);for(let j=0;j<8;j++){line(0,8,0,11);ctx.rotate(pi/4)}}
+ if(i===2){circle(0,0,10);line(-10,0,10,0);line(0,-10,0,10);for(let a of [-1,1])line(a*7,-7,a*4,-3,a*4,3,a*7,7)}
+ if(i===3){line(-10,-1,0,-10,10,-1);line(-8,-3,-8,8,8,8,8,-3);rect(-5,0,4,8);rect(2,0,3,3)}
+ if(i===4){circle(0,0,6.8);circle(0,0,2.3);ctx.lineWidth=3;for(let j=0;j<8;j++){line(0,7,0,9);ctx.rotate(pi/4)}}
+ if(i===5)for(let a of [-1,1])line(0,-6,a*4,-8,a*10,-8,a*10,7,a*5,7,0,9,0,-6)
+ if(i===6){rect(-10,-8,20,13);line(0,5,0,9);line(-5,9,5,9)}
+ if(i===7){line(-11,-5,0,-10,11,-5,-11,-5);line(-10,8,10,8);for(let a of [-7,-2.4,2.4,7])line(a,-2,a,5)}
+ if(i===8){rect(-10,-5,20,13);rect(-4,-9,8,4);line(-10,0,0,2,10,0);line(0,1,0,4)}
+ ctx.restore()
+}
+for(let [i,pos] of signs){
+ let name=i===7?'Их, дээд сургууль':i===5?'Бага сургуулийн цогцолбор':data[i][0]
+ let [x,y]=point([anchors[i][0], [4.15,3.06,4.21,5.05,3.5,3.22,2.8,4.37,4.66][i],anchors[i][1]+.39])
+ let r=clamp(scale*.74,8*ratio,22*ratio),font=clamp(scale*.54,8*ratio,15*ratio)
+ ctx.font='bold '+font+'px Arial, sans-serif'
+ let w=ctx.measureText(name).width+font*1.22,h=font*1.55
+ if(w>scale*10.5&&i!==active){name=i===5?'Цогцолбор':i===7?'Их сургууль':name;w=ctx.measureText(name).width+font*1.22}
+ let small=cv.clientWidth<570&&i!==active
+ if(small)w=2*r
+ x=clamp(x,w/2+1,W-w/2-1)
+ badge(i,x,y,r)
+ if(!small){
+ ctx.save();ctx.translate(x,y+r+h*.5+ratio)
+ ctx.fillStyle=active===i?'#a42219':'#fffffff5';ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,-w/2,-h/2,w,h,3*ratio);ctx.fill()
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=active===i?'white':active>=0?'#868c86':'#34342f';ctx.fillText(name,0,font*.035);ctx.restore()}
+ for(let j=Math.max(0,Math.floor(y-r));j<Math.min(H,y+r+(small?0:h+ratio));j++)ids.fill(i,j*W+Math.max(0,Math.floor(x-w/2)),j*W+Math.min(W,Math.ceil(x+w/2)))
+}}
+
+function tri(a,b,c,i,col){
+if(a[1]>b[1])[a,b]=[b,a];if(a[1]>c[1])[a,c]=[c,a];if(b[1]>c[1])[b,c]=[c,b]
+let y=Math.max(0,Math.ceil(a[1])),end=Math.min(H,c[1]);if(y>=end)return
+let dx=(c[0]-a[0])/(c[1]-a[1]),dz=(c[2]-a[2])/(c[1]-a[1])
+for(;y<end;y++){
+let l=a[0]+dx*(y-a[1]),z=a[2]+dz*(y-a[1]),p=y<b[1]?a:b,q=y<b[1]?b:c,t=(y-p[1])/(q[1]-p[1]),r=p[0]+t*(q[0]-p[0]),v=p[2]+t*(q[2]-p[2]),step=(v-z)/(r-l)
+let x=Math.max(0,Math.ceil(Math.min(l,r))),to=Math.min(W,Math.max(l,r)),u=y*W+x;z+=(x-l)*step
+for(;x<to;x++,u++,z+=step)if(z>depth[u]){depth[u]=z;pixels[u]=col;ids[u]=i}}}
+function show(i,x=0){
+illuminate(i)
+box.style.left=x>cv.clientWidth/2?'12px':'auto';box.style.right=x>cv.clientWidth/2?'auto':'12px';box.classList.toggle('pin',pin>=0)
+if(i===selected)return;selected=i;draw();box.hidden=i<0;if(i<0)return
+let [name,[a,b,c,d,e,f]]=data[i];
+$('b').textContent=i===5?'Бага сургууль, цэцэрлэгийн цогцолбор':name;
+$('aside div').innerHTML='<span class="unit">Тэрбум төгрөгөөр</span><div class="stat head"><span>Төлөв</span><span>ТАХ</span><span>Төсөвт<br>өртөг</span><span>2027 оны<br>санхүүжилт</span></div>'+[['Шинэ',a,b,c],['Шилжих',d,e,f],['Нийт',a+d,b+e,c+f]].map(([n,k,x,y],j)=>`<div class="stat ${j===2?'sum':''}"><span class="${j===0?'tag new':j===1?'tag':''}">${n}</span><span>${k}</span><span>${fmt(x)}</span><span>${fmt(y)}</span></div>`).join('')
+}
+let timer,pending=-1,blocked=-1
+function stopHover(){clearTimeout(timer);pending=-1}
+function lock(i,x){
+stopHover();
+if(modal.open)return
+pin=i;show(i,x)
+if(i<0)return
+}
+let lastPoint=null
+function hover(i,x,e){
+if(modal.open)return
+if(i!==blocked)blocked=-1
+let movingToPanel=false
+if(e && pin>=0 && lastPoint && i!==pin){
+ const rect=box.getBoundingClientRect()
+ const distance=(x,y)=>Math.hypot(Math.max(rect.left-x,0,x-rect.right),Math.max(rect.top-y,0,y-rect.bottom))
+ movingToPanel=distance(e.clientX,e.clientY)<distance(...lastPoint)
+}
+lastPoint=e?[e.clientX,e.clientY]:null
+if(i===blocked&&i>=0)return
+if(i===pin){stopHover();illuminate(i);return}
+if(pin<0){lock(i,x);return}
+if(movingToPanel){
+ stopHover();timer=setTimeout(()=>lock(i,x),200);return
+}
+illuminate(i)
+if(pending===i&&i>=0)return
+stopHover()
+if(i<0){lock(-1,0);return}
+pending=i;timer=setTimeout(()=>lock(i,x),100)
+}
+function dismiss(){blocked=pin;lock(-1,0)}
+function leaveArea(e){
+ if(e.pointerType==='touch'||modal.open)return
+ lastPoint=null
+ stopHover()
+ if(e.relatedTarget && box.contains(e.relatedTarget))return
+ if(e.currentTarget===cv||e.currentTarget===box){lock(-1,0);return}
+ timer=setTimeout(()=>lock(-1,0),220)
+}
+box.onpointerenter=()=>{stopHover();illuminate(pin)}
+box.onpointerleave=leaveArea
+
+$('aside button').onclick=dismiss
+function clamp(x,l,h){return Math.min(h,Math.max(x,l))}
+function magnify(k){if(street){lens=clamp(lens*k,.54,2.6);draw();return}zoom=clamp(zoom*k,.65,3.5);if(zoom<=1)ox=oz=0;draw()}
+document.querySelectorAll('.tools button').forEach((b,i)=>b.onclick=()=>{if(i===4)return reset();if(street&&i<2){yaw+=(i?1:-1)*pi/8;updateMap()}else if(i<2)angle+=(i?1:-1)*pi/8;else magnify(i===2?.82:1/.82);draw()})
+function pick(e){if(e.offsetX<0||e.offsetY<0||e.offsetX>=cv.clientWidth||e.offsetY>=cv.clientHeight)return -1;return ids[Math.floor(e.offsetY*H/cv.clientHeight)*W+Math.floor(e.offsetX*W/cv.clientWidth)]??-1}
+let drag=null
+cv.onpointerdown=e=>{halt();if(street)lock(-1,0);cv.setPointerCapture(e.pointerId);stopHover();drag=[e.clientX,e.clientY,street?yaw:angle,street?pitch:tilt,pick(e),false,ox,oz];cv.style.cursor='grabbing'}
+cv.onpointermove=e=>{
+if(!drag){if(street){cv.style.cursor=pick(e)>=0?'pointer':'grab';return}if(e.pointerType!=='touch')hover(pick(e),e.offsetX,e);cv.style.cursor=pick(e)>=0?'pointer':'grab';return}
+let dx=e.clientX-drag[0],dy=e.clientY-drag[1]
+if(Math.abs(dx)+Math.abs(dy)<4&&!drag[5])return
+motion();drag[5]=true;if(pin>=0)lock(-1,0)
+if(street){yaw=drag[2]-dx*.0045/lens;pitch=clamp(drag[3]+dy*.004/lens,-.98,1);updateMap()}else if(e.shiftKey||e.buttons===2){let k=W/cv.clientWidth/scale;ox=clamp(drag[6]-k*(dx*co(angle)-dy*si(angle)/si(tilt)),-19,19);oz=clamp(drag[7]-k*(dx*si(angle)+dy*co(angle)/si(tilt)),-15,15)}
+else{angle=drag[2]+dx*.008;tilt=clamp(drag[3]+dy*.005,.25,1.47)}draw()}
+cv.oncontextmenu=e=>e.preventDefault()
+cv.onpointerup=e=>{if(drag&&!drag[5]&&!inside&&!doorTap(e))lock(drag[4],e.offsetX);drag=null;cv.style.cursor='grab'}
+cv.onpointercancel=()=>drag=null
+cv.onpointerleave=e=>{if(!street)leaveArea(e)}
+window.addEventListener('blur',()=>{if(!modal.open)lock(-1,0)})
+cv.onwheel=e=>{if(window.self!==window.top&&!document.fullscreenElement&&!e.ctrlKey)return;e.preventDefault();motion();magnify(Math.exp(-e.deltaY*.001))};
+cv.ondblclick=e=>{let i=pick(e);if(street)return;if(i>=0){pin=-1;show(-1);[ox,oz]=anchors[i];zoom=3.16;draw()}else reset()}
+$('#plan').innerHTML='<path d="M-30 -18H30M-30 16H30M-29 4H14M14 -15V15M2 0V15M-16 -7V15" stroke="#efeadf" stroke-width="1.65"/>'+anchors.map(([x,z],i)=>'<rect x="'+(x-4.66)+'" y="'+(z-2.95)+'" width="9.32" height="5.95" rx=".4" fill="#d2e4d4"/><rect x="'+(x-3.8)+'" y="'+(z-2.05)+'" id="mc'+i+'" width="7.6" height="4.1"  rx=".3" fill="'+['#557fa9','#b88445','#45858d','#b47860','#5a7284','#8897b3','#8598a3','#9b606e','#357486'][i]+'"><title>'+data[i][0]+'</title></rect>').join('')
+let mapDrag=false,dropSite=-1
+const ghost=$('#ghost')
+ghost.innerHTML=marker.innerHTML
+function navigate(e){halt();
+if(!street){
+let bb=mini.getBoundingClientRect()
+if(e.clientX<bb.left||e.clientX>bb.right||e.clientY<bb.top||e.clientY>bb.bottom){
+let rc=cv.getBoundingClientRect()
+dropSite=pick({offsetX:e.clientX-rc.left,offsetY:e.clientY-rc.top})
+illuminate(dropSite);mini.style.cursor='grabbing';return}}
+
+let r=mini.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*60-30,z=(e.clientY-r.top)/r.height*38-20
+let k=anchors.findIndex(([a,b])=>Math.abs(x-a)<4.8&&Math.abs(z-b)<3.25)
+if(k>=0)visit(k);else moveTo(x,z)}
+mini.onpointerdown=e=>{mapDrag=true;dropSite=-1;mini.setPointerCapture(e.pointerId);stopHover()}
+mini.onpointermove=e=>{if(!mapDrag)return;ghost.hidden=false;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
+let r=mini.getBoundingClientRect()
+if(street||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)navigate(e)}
+mini.onpointerup=e=>{ghost.hidden=true;mapDrag=false;mini.style.cursor='crosshair';navigate(e);if(!street&&dropSite>=0)visit(dropSite);illuminate(-1)}
+mini.onpointercancel=()=>{ghost.hidden=true;mapDrag=false;illuminate(-1)}
+$('#walk').onclick=()=>street?reset():visit(pin>=0&&pin<9?pin:0)
+$('#prev').onclick=()=>travel(-1);$('#next').onclick=()=>travel(1)
+$('#full').onclick=async()=>{let m=$('main')
+if(document.fullscreenElement)return document.exitFullscreen()
+if(m.classList.contains('wide'))return m.classList.remove('wide')
+try{await m.requestFullscreen()}catch(e){m.classList.add('wide')}}
+document.onkeydown=e=>{
+if(modal.open)return
+if(e.key==='Escape'){if(pin>=0)dismiss();else if(inside)exitRoom();else if(street)reset();else $('main').classList.remove('wide');return}
+if(!street)return
+let key=({KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d'})[e.code]||e.key.toLowerCase()
+if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(key)){
+e.preventDefault();halt()
+if(['w','arrowup','s','arrowdown'].includes(key))step(['w','arrowup'].includes(key)?.53:-.53)
+else{yaw+=['a','arrowleft'].includes(key)?-.13:.13;updateMap();draw()}}}
+const modal=$('#details'),search=$('#search'),phase=$('#phase'),place=$('#place')
+if(typeof modal.showModal!=='function'){
+ modal.showModal=()=>{modal.setAttribute('open','');modal.open=true}
+ modal.close=()=>{modal.removeAttribute('open');modal.open=false;modal.onclose()}
+}
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+const money=fmt
+let group=[]
+function refresh(){
+const terms=search.value.trim().toLowerCase().split(/\s+/)
+const rows=group.filter(r=>(!phase.value||r[2]===phase.value)&&(!place.value||r[0]===place.value)&&terms.every(t=>r.join(' ').toLowerCase().includes(t)))
+const total=k=>money(rows.reduce((a,r)=>a+r[k],0))
+$('.summary').innerHTML=`<div>Төслийн тоо<b>${rows.length} <small>ТАХ</small></b></div><div>Төсөвт өртөг<b>${total(7)} <small>тэрбум ₮</small></b></div><div>2027 оны санхүүжилт<b>${total(8)} <small>тэрбум ₮</small></b></div>`
+$('tbody').innerHTML=rows.map(([loc,code,status,type,title,start,end,cost,annual],j)=>`<tr><td>${j+1}</td><td>${esc(title)}<small>${esc(code||'Кодгүй')}${pin===9?' · '+esc(type):''}</small></td><td data-title="Байршил">${esc(loc)}</td><td data-title="Төлөв"><span class="tag ${status==='Шинэ'?'new':''}">${status}</span></td><td data-title="Хугацаа">${start} - ${end}</td><td data-title="Төсөвт өртөг, тэрбум ₮">${money(cost)}</td><td data-title="2027 оны санхүүжилт, тэрбум ₮">${money(annual)}</td></tr>`).join('')
+$('#empty').hidden=rows.length>0;$('.list').scrollTop=0;$('.list').scrollLeft=0
+}
+function clearList(){search.value=phase.value=place.value='';refresh()}
+$('#more').onclick=()=>{
+stopHover();if(pin<0||modal.open)return
+group=projectsFor(pin)
+$('#heading').textContent=pin===5?'Бага сургууль, цэцэрлэгийн цогцолбор':pin===9?'Бүх төсөл, арга хэмжээ':pin===7?'Их, дээд сургууль':data[pin][0]
+place.innerHTML='<option value="">Бүх байршил</option>'+[...new Set(group.map(r=>r[0]))].sort((a,b)=>a.localeCompare(b,'mn')).map(v=>'<option>'+esc(v)+'</option>').join('')
+clearList();modal.showModal();$('#back').focus()
+}
+$('#back').onclick=()=>modal.close()
+modal.onclose=()=>lock(-1,0)
+$('#clear').onclick=clearList
+search.oninput=phase.onchange=place.onchange=refresh
+
+if(window.self!==window.top)document.documentElement.classList.add('embedded')
+function drawOverall(){
+const [a,b,c,d,e,f]=data[9][1]
+const row=(name,n,v,w,style)=>`<div role="row" class="totalRow ${style}"><span role="rowheader">${name}</span><span role="cell">${n}</span><span role="cell">${fmt(v)}</span><span role="cell">${fmt(w)}</span></div>`
+$('#overall').innerHTML='<div class="totalTitle"><span>Нийт дүн</span><span>Тэрбум төгрөгөөр</span></div><div role="row" class="totalRow totalHead"><span role="columnheader">Төлөв</span><span role="columnheader">ТАХ</span><span role="columnheader">Төсөвт<br>өртөг</span><span role="columnheader">2027 оны<br>санхүүжилт</span></div>'+row('Шинэ',a,b,c,'fresh')+row('Шилжих',d,e,f,'ongoing')+row('Нийт',a+d,b+e,c+f,'grand')
+}
+drawOverall()
+$('#goIn').onclick=exitRoom
+const pause=$('#pause')
+function updatePause(){pause.textContent=paused?'▶':'Ⅱ';pause.title=paused?'Хөдөлгөөн үргэлжлүүлэх':'Хөдөлгөөн түр зогсоох';pause.setAttribute('aria-label',pause.title)}
+pause.onclick=()=>{paused=!paused;updatePause()}
+updatePause()
+let previous=0,visible=true
+if(typeof IntersectionObserver!=='undefined')new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(cv)
+function animate(now){advance(now);
+ if(!previous||paused||document.hidden||modal.open||!visible){previous=now}
+ else if(now-previous>=40){simTime+=Math.min(.14,(now-previous)*.001);previous=now;draw()}
+ requestAnimationFrame(animate)}
+requestAnimationFrame(animate)
+reset();if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(cv);else window.addEventListener('resize',resize);resize()
+</script></html>
